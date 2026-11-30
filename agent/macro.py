@@ -313,7 +313,7 @@ _sequence = {
 
         _custom_delay(1),
     ],
-    "9700 영웅 프리셋 변경 시퀀스": [
+    "10000 영웅 프리셋 변경 시퀀스": [
         _pos["성 탭"],
         _pos["프리셋 변경 버튼"],
         _pos["다섯번째 영웅 버튼"],
@@ -375,8 +375,8 @@ macros = {
         {"name": "등반 프리셋", "sequence": _sequence["등반 프리셋 시퀀스"]},
         {"name": "병사 레벨 증가 프리셋", "sequence": _sequence["병사 레벨 증가 프리셋 시퀀스"]},
     ]},
-    "웨이브 9700": {"name": "9700 웨이브", "data": [
-        {"name": "9700 영웅 프리셋 변경", "sequence": _sequence["9700 영웅 프리셋 변경 시퀀스"]},
+    "웨이브 10000": {"name": "10000 웨이브", "data": [
+        {"name": "9700 영웅 프리셋 변경", "sequence": _sequence["10000 영웅 프리셋 변경 시퀀스"]},
     ]},
     "테스트": {"name": "테스트", "data": [
         {"name": "테스트", "sequence": _sequence["테스트 시퀀스"]}
@@ -446,13 +446,88 @@ multi_macros = {
 
         "wave": [
             {"name": "웨이브 9000",
-             "goal": 9200,
+             "goal": 9600,
              "sequence": macros["웨이브 9000"]["data"],
-             "ignore": {"condition": "wave", "type": "higher", "goal": 9700}},
+             "ignore": {"condition": "wave", "type": "higher", "goal": 10000}},
 
-            {"name": "웨이브 9700",
-             "goal": 9705,
-             "sequence": macros["웨이브 9700"]["data"]},
+            {"name": "웨이브 10000",
+             "goal": 10005,
+             "sequence": macros["웨이브 10000"]["data"]},
+        ],
+    }},
+    "자동 환생 및 영휴": {"name": "자동 환생 및 영혼의 휴식", "data": {
+        "rebirth": [
+            {"name": "환생"},
+        ],
+
+        "rest": [
+            {"name": "영혼의 휴식"},
+        ],
+
+        "time": [
+            {"name": "등반 프리셋 변경", 
+                "goal": "00:00",
+                "sequence": macros["등반 영웅 프리셋"]["data"],
+                "ignore": {"condition": "wave", "type": "higher", "goal": 9000}},
+
+            {"name": "영입", 
+                "goal": "00:00",
+                "sequence": macros["영입"]["data"]},
+
+            {"name": "영웅 및 성 강화", 
+                "goal": "00:35",
+                "sequence": macros["영웅 및 성 강화"]["data"],
+                "ignore": {"condition": "gold", "type": "higher", "goal": "50ao"}},
+
+            {"name": "비서", 
+                "goal": "01:00",
+                "sequence": macros["비서"]["data"]},
+
+            {"name": "영입", 
+                "goal": "15:00",
+                "sequence": macros["영입"]["data"]},
+
+            {"name": "영입", 
+                "goal": "30:00",
+                "sequence": macros["영입"]["data"]},
+        ],
+
+        "gold": [
+            {"name": "퀘스트 29 레벨업", 
+            "goal": "3ao",
+            "sequence": macros["퀘스트 29 레벨업"]["data"],
+            "ignore": {"condition": "gold", "type": "higher", "goal": "1ap"}},
+
+            {"name": "영웅 및 성 강화", 
+                "goal": "1an",
+                "sequence": macros["영웅 및 성 강화"]["data"],
+                "ignore": {"condition": "wave", "type": "higher", "goal": 8000}},
+
+            {"name": "퀘스트 30 오픈", 
+                "goal": "130ao",
+                "sequence": macros["퀘스트 30 오픈"]["data"],
+                "ignore": {"condition": "gold", "type": "higher", "goal": "1ap"}},
+
+            {"name": "영웅 및 성 강화", 
+                "goal": "1au",
+                "sequence": macros["영웅 및 성 강화"]["data"],
+                "ignore": {"condition": "wave", "type": "higher", "goal": 8500}},
+
+            {"name": "퀘스트 30 레벨업",
+                "goal": "300au",
+                "sequence": macros["퀘스트 30 레벨업"]["data"],
+                "ignore": {"condition": "wave", "type": "higher", "goal": 9000}},
+        ],
+
+        "wave": [
+            {"name": "웨이브 9000",
+                "goal": 9600,
+                "sequence": macros["웨이브 9000"]["data"],
+                "ignore": {"condition": "wave", "type": "higher", "goal": 10000}},
+
+            {"name": "웨이브 10000",
+                "goal": 10005,
+                "sequence": macros["웨이브 10000"]["data"]},
         ],
     }},
     "양궁": {"name": "양궁", "data": {

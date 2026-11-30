@@ -5,8 +5,10 @@ import numpy as np
 from image_match.number_ocr import OCRService
 from window_capture.screen_capture import capture_jpeg, find_game_child
 
+
 ocr = OCRService()
 logging.getLogger("RapidOCR").setLevel(logging.WARNING)
+
 
 def parse_gold_value(text: str):
     match = re.fullmatch(r"(\d+(?:\.\d+)?)([a-z]+)", text.strip())
@@ -18,6 +20,7 @@ def parse_gold_value(text: str):
         "value": float(match.group(1)),
         "unit": match.group(2).lower()
     }
+
 
 def compare_gold(gold1: str, gold2: str) -> int:
     num1 = parse_gold_value(gold1)
@@ -37,6 +40,7 @@ def compare_gold(gold1: str, gold2: str) -> int:
     # 같은 단위일 경우 숫자 비교
     return num1["value"] > num2["value"]
 
+
 def compare_time(current: tuple[int, int, int], goal: str) -> int:
     try:
         target = goal.split(':')
@@ -55,6 +59,7 @@ def compare_time(current: tuple[int, int, int], goal: str) -> int:
     # 초 비교
     return current[0] > target_seconds
 
+
 def check_gold(GOLD_POS):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)
     jpeg = capture_jpeg(find_game_child(), region=GOLD_POS)
@@ -72,6 +77,7 @@ def check_gold(GOLD_POS):
 
     return gold
 
+
 def check_diamond(DIAMOND_POS):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)
     jpeg = capture_jpeg(find_game_child(), region=DIAMOND_POS)
@@ -88,6 +94,7 @@ def check_diamond(DIAMOND_POS):
 
     return diamond
 
+
 def check_medal(MEDAL_POS):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)
     jpeg = capture_jpeg(find_game_child(), region=MEDAL_POS)
@@ -101,6 +108,7 @@ def check_medal(MEDAL_POS):
         return 0, ""
 
     return medal["value"], medal["unit"]
+
 
 def check_floor(WAVE_POS, WAVE_POS2, compare=True):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)
@@ -130,6 +138,7 @@ def check_floor(WAVE_POS, WAVE_POS2, compare=True):
 
     return floor
 
+
 def check_time(TIMER_POS):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)
     jpeg = capture_jpeg(find_game_child(), region=TIMER_POS)
@@ -148,6 +157,32 @@ def check_time(TIMER_POS):
         return date.pop(), date.pop(), (date.pop() if date else 0)
     except IndexError:
         return 0, 0, 0
+    
+
+def check_rest_time(REST_TIME_POS):
+    # 현재 게임 화면 캡처 (JPEG bytes 반환)
+    jpeg = capture_jpeg(find_game_child(), region=REST_TIME_POS)
+
+    # OCR 분석
+    text = ocr.recognize_jpeg(jpeg)
+
+    match = re.search(r"([0-9]{2})H([0-5][0-9])M", text)
+
+    if not match:
+        return 99, 59
+
+    return map(int, match.groups())
+
+
+def check_rest(image_matcher, REST_POS):
+    # 현재 게임 화면 캡처 (JPEG bytes 반환)
+    jpeg = capture_jpeg(find_game_child(), region=REST_POS)
+
+    # 이미지 매칭
+    match_result = image_matcher.match(jpeg, "rest", threshold=0.95)
+
+    return match_result["matched"]
+    
 
 def check_rebirth(image_matcher, REBIRTH_POS):
     # 현재 게임 화면 캡처 (JPEG bytes 반환)

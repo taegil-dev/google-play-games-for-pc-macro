@@ -9,10 +9,13 @@ from pathlib import Path
 
 import env_data.env_data as env
 import macro_click.macro_click as mc
+import macro_process.ef2.rest_for_the_soul as rs
 
 
 PROCESS_KEYWORDS = ["play games"]
-restart_stop = threading.Event()
+restart_shutdown = threading.Event()
+restart = threading.Event()
+restart_pause = threading.Event()
 
 
 def alt_tab():
@@ -36,22 +39,22 @@ def alt_tab():
 
 def restart_init():
     # 첫 화면 제거
-    restart_stop.wait(10)
-    mc.click(restart_stop, 0.5, 0.05, show_marker=False)
+    restart_shutdown.wait(10)
+    mc.click(restart_shutdown, 0.5, 0.05, show_marker=False)
 
     # 오프라인 등반 창 뜨면 제거
-    restart_stop.wait(1)
-    mc.click(restart_stop, 0.47, 0.55, show_marker=False)
+    restart_shutdown.wait(1)
+    mc.click(restart_shutdown, 0.47, 0.55, show_marker=False)
 
     # 영웅 탭
-    restart_stop.wait(0.2)
-    mc.click(restart_stop, 0.425, 0.97, show_marker=False)
+    restart_shutdown.wait(0.2)
+    mc.click(restart_shutdown, 0.425, 0.97, show_marker=False)
 
     # 영웅 프리셋 창 활성화
-    restart_stop.wait(0.2)
-    mc.click(restart_stop, 0.52, 0.6, show_marker=False)
+    restart_shutdown.wait(0.2)
+    mc.click(restart_shutdown, 0.52, 0.6, show_marker=False)
     
-    restart_stop.wait(0.5)
+    restart_shutdown.wait(0.5)
 
 
 def find_game_child() -> int:
@@ -82,7 +85,7 @@ def close_game(hwnd, timeout = 10.0):
         if not win32gui.IsWindow(hwnd):
             return True
 
-        restart_stop.wait(0.2)
+        restart_shutdown.wait(0.2)
 
     return False
 
@@ -123,22 +126,27 @@ def restart_game(shortcut_path: Path):
             pass
 
         timeout -= 1
-        restart_stop.wait(1)
+        restart_shutdown.wait(1)
 
     print("=== 게임 실행 실패 ===")
     return False
 
 
 
-def restart_loop(shutdown: threading.Event, restart: threading.Event, shortcut_path: Path, restart_time: int):
+def restart_loop(shutdown: threading.Event, shortcut_path: Path, restart_time: int):
     global last_restart
 
     print("")
-    while not shutdown.is_set() and not restart_stop.is_set():
+    while not shutdown.is_set() and not restart_shutdown.is_set():
+        if restart_pause.is_set() or rs.rest_start.is_set():
+            restart_shutdown.wait(5)
+            last_restart = time.monotonic()
+            continue
+
         if time.monotonic() - last_restart >= restart_time:
             # 재시작 이벤트를 발생시키고 매크로가 멈출 때까지 대기
             restart.set()
-            restart_stop.wait(5)
+            restart_shutdown.wait(5)
 
             print("=== 게임 종료 시작 ===")
             result = restart_game(shortcut_path)
@@ -146,28 +154,32 @@ def restart_loop(shutdown: threading.Event, restart: threading.Event, shortcut_p
                 continue
 
             alt_tab()
-            restart_stop.wait(1)
+            restart_shutdown.wait(1)
             alt_tab()
-            restart_stop.wait(1)
+            restart_shutdown.wait(1)
             alt_tab()
-            restart_stop.wait(1)
+            restart_shutdown.wait(1)
             alt_tab()
-            restart_stop.wait(1)
+            restart_shutdown.wait(1)
             restart_init()
             restart.clear()
             last_restart = time.monotonic()
 
-        restart_stop.wait(1)
+        restart_shutdown.wait(1)
 
 
-
-
-def set_restart(shutdown: threading.Event, restart: threading.Event, shortcut_path: Path, restart_time):
+def set_restart(shutdown: threading.Event, shortcut_path: Path, restart_time):
     global last_restart
     last_restart = time.monotonic()
-    t = threading.Thread(target=restart_loop, args=(shutdown, restart, shortcut_path, restart_time), daemon=True)
+    t = threading.Thread(target=restart_loop, args=(shutdown, shortcut_path, restart_time), daemon=True)
     t.start()
 
 
 def stop_restart():
-    restart_stop.set()
+    restart_shutdown.set()
+
+def pause_restart():
+    restart_pause.set()
+
+def resume_restart():
+    restart_pause.clear()
