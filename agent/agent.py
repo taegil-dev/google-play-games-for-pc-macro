@@ -10,7 +10,6 @@ import subprocess
 import sys
 import threading
 import time
-from types import SimpleNamespace
 from typing import Any
 from Lib.pathlib import Path
 import datetime
@@ -29,20 +28,6 @@ from macro_editor.ef2 import pos as p
 BASE_DIR = getattr(sys, "frozen", False) and Path(sys.executable).resolve().parent or Path(__file__).resolve().parent
 
 shutdown = threading.Event()
-macro_stop = threading.Event()
-macro_thread: threading.Thread | None = None
-macro_lock = threading.Lock()
-state = 'idle'
-last_error = ''
-
-
-restart = threading.Event()
-
-thread_var = SimpleNamespace(
-    shutdown=shutdown,
-    macro_stop=macro_stop,
-    restart=restart,
-)
 
 supabase = create_client(
     env.SUPABASE_URL,
@@ -75,6 +60,38 @@ def load_macros():
         "multi_macros": module.multi_macros,
         "region": p.region
     }
+
+
+def select_yes_no() -> bool:
+    options = ["yes", "no"]
+    selected = 0
+
+    while True:
+        print(
+            "\r\033[2K  " + "    ".join(
+                f"\033[4m{option}\033[0m" if i == selected else option
+                for i, option in enumerate(options)
+            ),
+            end="",
+            flush=True
+        )
+
+        key = msvcrt.getch()
+
+        if key in (b"\x00", b"\xe0"):
+            key = msvcrt.getch()
+
+            if key == b"K":  # 왼쪽
+                selected = (selected - 1) % len(options)
+
+            elif key == b"M":  # 오른쪽
+                selected = (selected + 1) % len(options)
+
+        elif key == b"\r":
+            print("\r\033[2K", end="", flush=True)
+            break
+
+    return options[selected] == "yes"
 
 
 def get_access_token():
@@ -116,93 +133,29 @@ def post_command_result(command_id: str, msg: str):
             print(f'Error occurred while sending ack: {e}')
 
 
-def run_command(
-        command_id: str | None,
-        macro: list[dict[str, Any]], 
-        kind: str,
-        is_repeat: bool, 
-        region: dict[str, tuple[float, float, float, float]]
-    ):
-    global state, last_error
-    try:
-        while not shutdown.is_set() and not macro_stop.is_set():
-            is_rebirth = False
-            wave = 0
-
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ✅ 매크로 {macro["name"]} 실행{is_repeat and " (반복)" or ""}')
-
-            # 매크로 실행; 실행 결과로 환생 또는 종료 시 현재 웨이브랑 환생 여부를 반환
-            wave, is_rebirth = rm.run_macro(thread_var, macro["data"], region)
-
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ✅ 매크로 종료{is_rebirth and "; 환생 성공" or ""}')
-
-            msg = ""
-            if is_rebirth:
-                diamond = im.check_diamond(region["DIAMOND_POS"])
-                medal, medal_unit = im.check_medal(region["MEDAL_POS"])
-
-                msg = f"❇️ 환생 결과 : Wave {wave} 🎖️{medal}{medal_unit} 💎{diamond}"
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - {msg}')
-
-            # 매크로 실행 결과를 클라이언트로 전송
-            if command_id:
-                post_command_result(command_id, msg)
-            elif not command_id and is_repeat:
-                continue
-
-            break
-
-    except Exception as e:
-        last_error = str(e)
-        print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ 매크로 실패: {last_error}; 매크로 종료')
-        macro_stop.set()
-
-    finally:
-        state = 'idle'
-
-    # 반복 매크로의 경우 다시 실행
-    if command_id and is_repeat and not shutdown.is_set() and not macro_stop.is_set():
-        post_repeat_command(kind, macro)
-
-
-def stop_macro():
-    global state
-
-    macro_stop.set()
-    with macro_lock:
-        thread = macro_thread
-
-    if thread and thread.is_alive():
-        thread.join(timeout=2)
-
-    state = 'idle'
-
-
 def execute(command: dict[str, Any], command_id: str):
-    global macro_thread, state, last_error
-
     kind = command['type'].upper()
     p = command.get('payload') or {}
     if kind == 'STOP':
-        stop_macro()
+        rm.stop_macro()
         
         print(f'{datetime.datetime.now().strftime("%H:%M")} - ⛔ 매크로 중지')
 
     elif kind == 'CLICK':
-        stop_macro()
+        rm.stop_macro()
 
         print(f'{datetime.datetime.now().strftime("%H:%M")} - CLICK command executed')
 
-        mc.click(macro_stop, float(p['x']), float(p['y']))
+        mc.click(rm.macro_stop, float(p['x']), float(p['y']))
 
     elif kind == 'SWIPE':
-        stop_macro()
+        rm.stop_macro()
 
         print(f'{datetime.datetime.now().strftime("%H:%M")} - SWIPE command executed')
 
         mc.swipe(
             shutdown,
-            macro_stop,
+            rm.macro_stop,
             float(p['start_x']), 
             float(p['start_y']), 
             float(p['end_x']), 
@@ -210,7 +163,8 @@ def execute(command: dict[str, Any], command_id: str):
         )
 
     elif kind == 'RUN_MACRO' or kind == 'RUN_MULTI_MACRO':
-        stop_macro()
+        rm.stop_macro()
+
         macro_name = p.get('name')
         is_repeat = p.get('repeat')
 
@@ -228,23 +182,22 @@ def execute(command: dict[str, Any], command_id: str):
         if not macro:
             raise ValueError(f'Unknown macro: {macro_name}')
         
-        macro_stop.clear()
-        last_error = ''
-        state = 'running'
-        t = threading.Thread(target=run_command, args=(command_id, macro, kind, is_repeat, data["region"]), daemon=True)
-
-        with macro_lock:
-            macro_thread = t
-
-        t.start()
+        rm.start_macro(
+            post_command_result, 
+            post_repeat_command, 
+            command_id, 
+            macro, 
+            kind, 
+            is_repeat, 
+            data["region"])
     else:
         raise ValueError(f'Unsupported command: {kind}')
+
 
 def connect_server():
     global screen_stop
 
     last_beat = 0.
-
     screen_stop, screen_thread, screen_watching = start_screen_thread(shutdown)
 
     headers = {'Authorization': f'Bearer {env.DEVICE_TOKEN}', 'X-Device-ID': env.DEVICE}
@@ -253,7 +206,7 @@ def connect_server():
             try:
                 # 주기적인 연결
                 if time.monotonic() - last_beat >= env.HEARTBEAT:
-                    r = client.post('heartbeat', json={'status': state, 'last_error': last_error})
+                    r = client.post('heartbeat', json={'status': rm.state, 'last_error': rm.last_error})
                     if r.status_code == 404:
                         continue
 
@@ -303,7 +256,7 @@ def connect_server():
 
     screen_stop.set()
     screen_thread.join(timeout=2)
-    stop_macro()
+    rm.stop_macro()
 
 
 def select_menu(multi_macro_names: list[str], macro_names: list[str]):
@@ -328,34 +281,29 @@ def select_menu(multi_macro_names: list[str], macro_names: list[str]):
 
 
 def execute_on_local():
-    global macro_thread, state, last_error
-
     data = load_macros()
     multi_macro_names = [name for name, _ in data['multi_macros'].items()]
     macro_names = [name for name, _ in data['macros'].items()]
 
     while not shutdown.is_set():
-        if state == "idle":
+        if rm.state == "idle":
             kind, macro_name = select_menu(multi_macro_names, macro_names)
             macro = data[kind][macro_name]
 
-            try:
-                is_repeat = input(f"{datetime.datetime.now().strftime("%H:%M")} - 🔁 반복 실행 여부(y/n): ").strip().lower() == "y"
-            except EOFError as e:
-                print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
-                sys.exit(0)
+            print(f"{datetime.datetime.now().strftime("%H:%M")} - 🔁 반복 실행 여부 선택")
+            is_repeat = select_yes_no()
 
             print(f'{datetime.datetime.now().strftime("%H:%M")} - ⚠️ 현재 매크로를 종료하려면 "q"를 누르세요.\n')
 
-            macro_stop.clear()
-            last_error = ''
-            state = 'running'
-            t = threading.Thread(target=run_command, args=(None, macro, kind, is_repeat, data["region"]), daemon=True)
-
-            with macro_lock:
-                macro_thread = t
-
-            t.start()
+            rm.start_macro(
+                post_command_result, 
+                post_repeat_command, 
+                shutdown,
+                None, 
+                macro, 
+                kind, 
+                is_repeat, 
+                data["region"])
 
         shutdown.wait(2)
 
@@ -363,25 +311,22 @@ def execute_on_local():
             key = msvcrt.getwch()
             if key.lower() == 'q':
                 print(f'\n\r{datetime.datetime.now().strftime("%H:%M")} - ⛔ 매크로 중지')
-                stop_macro()
+                rm.stop_macro()
 
-    stop_macro()
+    rm.stop_macro()
 
 
 def main():
     if not env.CLIENT_URL.startswith('https://') and not env.CLIENT_URL.startswith('http://localhost'):
         raise SystemExit('API_BASE_URL must use HTTPS (except localhost)')
 
-    try:
-        connect = input("\n🔗 서버와 연결하시겠습니까?(y/n): ").strip().lower() == "y"
-    except EOFError as e:
-        print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
-        sys.exit(0)
+    print("\n🔗 서버와 연결하시겠습니까?")
+    yes = select_yes_no()
 
     print(f'\n{datetime.datetime.now().strftime("%H:%M")} - ✅ 에이전트 정상 실행중 id: {env.DEVICE}')
 
     # 서버 연결해서 실행
-    if connect:
+    if yes:
         connect_server()
     # 로컬로 실행
     else:
@@ -389,15 +334,6 @@ def main():
 
 
 def apply_restart():
-    try:
-        res = input("\n🔁 자동 재실행 기능을 사용하시겠습니까?(y/n): ").strip().lower() == "y"
-    except EOFError as e:
-        print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
-        sys.exit(0)
-    
-    if not res:
-        return
-    
     print("\n바탕화면에 있는 바로가기 파일을 찾고 있습니다...\n")
 
     # 바탕화면 경로 가져오기; 윈도우 환경에 따라 절대적인 경로가 다르기 때문에 컴퓨터에 저장되어 있는 바탕화면 경로를 가져오는 방법을 사용
@@ -413,25 +349,28 @@ def apply_restart():
     desktop = Path(buffer.value)
 
     # 파일이름은 항상 동일(구글 플레이 for PC 기준)
-    target_path = desktop / "오늘도 환생 2  방치형 디펜스 RPG.lnk"
-    if target_path.exists():
-        print(f"✅ 파일을 정상적으로 찾았습니다: {target_path}")
+    rm.target_path = desktop / "오늘도 환생 2  방치형 디펜스 RPG.lnk"
+    if rm.target_path.exists():
+        print(f"✅ 파일을 정상적으로 찾았습니다: {rm.target_path}")
     else:
         print(f"❌ 파일을 찾을 수 없습니다. 파일을 추가하고 다시 시도해주세요.")
-        sys.exit(1)
-
-    try:
-        restart_time = input("⏱️ 자동 재실행 시간 설정(기본 3600초)(숫지만 입력): ")
-    except EOFError as e:
-        print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
         sys.exit(0)
 
     try:
+        print("\n🔁 자동 재실행 기능을 사용하시겠습니까?")
+        yes = select_yes_no()
+        if not yes:
+            return
+        
+        restart_time = input("⏱️ 자동 재실행 시간 설정(기본 3600초)(숫지만 입력): ")
         restart_time = int(restart_time)
+    except EOFError as e:
+        print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
+        sys.exit(0)
     except ValueError:
         restart_time = 3600
 
-    rg.set_restart(shutdown, restart, target_path, restart_time)
+    rg.set_restart(shutdown, rm.target_path, restart_time)
 
 
 def apply_update():
@@ -440,14 +379,11 @@ def apply_update():
     if not update_info[0]:
         return
 
-    print(f"\n🎉 새로운 버전이 있습니다: v{update_info[1]['version']} 🎉")
-    try:
-        is_update = input("업데이트 하시겠습니까? (y/n): ").strip().lower() == "y"
-    except EOFError as e:
-        print("\n❌ 입력이 취소되었습니다. agent를 종료합니다.")
-        sys.exit(0)
-    
-    if not is_update:
+    print(f"\n🎉 새로운 버전이 있습니다: v{update_info[1]['version']} 🎉\n")
+    print(f"✅ 업데이트 하시겠습니까?")
+
+    yes = select_yes_no()
+    if not yes:
         return
 
     updater = os.path.join(BASE_DIR, "updater.exe")
@@ -465,7 +401,7 @@ def apply_update():
 if __name__ == '__main__':
     def handle_signal(_signum, _frame):
         shutdown.set()
-        macro_stop.set()
+        rm.stop_macro()
         rg.stop_restart()
 
     # 시그널 등록

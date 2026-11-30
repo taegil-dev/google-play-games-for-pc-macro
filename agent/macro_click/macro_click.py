@@ -40,7 +40,7 @@ def coords(hwnd: int, rx: float, ry: float) -> tuple[int, int]:
         raise RuntimeError('Game client area has zero size')
     return x, y
 
-def click(thread_stop, rx: float, ry: float, duration: float = .05, show_marker: bool = True):
+def click(macro_stop, rx: float, ry: float, duration: float = .05, show_marker: bool = True):
     hwnd = find_game_child()
 
     if win32gui.IsIconic(win32gui.GetAncestor(hwnd, win32con.GA_ROOT)):
@@ -66,7 +66,7 @@ def click(thread_stop, rx: float, ry: float, duration: float = .05, show_marker:
         click_marker.show_click_marker(hwnd, x, y)
 
     try:
-        thread_stop.wait(duration)
+        macro_stop.wait(duration)
     finally:
         win32gui.PostMessage(
             hwnd, 
