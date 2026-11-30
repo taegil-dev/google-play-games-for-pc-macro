@@ -323,7 +323,7 @@ _sequence = {
 
         _delay["짧은 딜레이"],
     ],
-    "9000 영웅 프리셋 변경 시퀀스": [
+    "9700 영웅 프리셋 변경 시퀀스": [
         _pos["성 탭"],
         _pos["프리셋 변경 버튼"],
         _pos["네번째 영웅 버튼"],
@@ -401,9 +401,9 @@ macros = {
         {"name": "8000 영웅 프리셋 변경", "sequence": _sequence["8000 영웅 프리셋 변경 시퀀스"]},
         {"name": "등반 프리셋", "sequence": _sequence["등반 프리셋 시퀀스"]},
     ]},
-    "웨이브 9000": {"name": "9000 웨이브", "data": [
+    "웨이브 9700": {"name": "9700 웨이브", "data": [
         {"name": "병사 레벨업 감소 프리셋", "sequence": _sequence["병사 레벨업 감소 프리셋 시퀀스"]},
-        {"name": "9000 영웅 프리셋 변경", "sequence": _sequence["9000 영웅 프리셋 변경 시퀀스"]},
+        {"name": "9700 영웅 프리셋 변경", "sequence": _sequence["9700 영웅 프리셋 변경 시퀀스"]},
         {"name": "등반 프리셋", "sequence": _sequence["등반 프리셋 시퀀스"]},
         {"name": "병사 레벨 증가 프리셋", "sequence": _sequence["병사 레벨 증가 프리셋 시퀀스"]},
     ]},
@@ -478,9 +478,9 @@ multi_macros = {
         ],
 
         "wave": [
-            {"name": "웨이브 9000",
-             "goal": 9600,
-             "sequence": macros["웨이브 9000"]["data"],
+            {"name": "웨이브 9700",
+             "goal": 9705,
+             "sequence": macros["웨이브 9700"]["data"],
              "ignore": {"condition": "wave", "type": "higher", "goal": 10000}},
 
             {"name": "웨이브 10000",
@@ -553,9 +553,9 @@ multi_macros = {
         ],
 
         "wave": [
-            {"name": "웨이브 9000",
-                "goal": 9600,
-                "sequence": macros["웨이브 9000"]["data"],
+            {"name": "웨이브 9700",
+                "goal": 9705,
+                "sequence": macros["웨이브 9700"]["data"],
                 "ignore": {"condition": "wave", "type": "higher", "goal": 10000}},
 
             {"name": "웨이브 10000",

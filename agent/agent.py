@@ -19,7 +19,6 @@ from supabase import create_client
 import env_data.env_data as env
 import macro_click.macro_click as mc
 from window_capture.screen_uploader import start_screen_thread
-import image_match.image_match as im
 from macro_process import run_macro as rm, restart_game as rg
 from updater import check_update as cu
 from macro_editor.ef2 import pos as p
