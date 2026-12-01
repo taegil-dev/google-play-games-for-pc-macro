@@ -38,6 +38,30 @@ image_matcher.load_template("rest", templates_dir / "rest.jpg")
 rest_for_the_soul_check = False
 
 
+def check_remaining_rest_time(region):
+    # 성 탭
+    macro_stop.wait(0.5)
+    mc.click(macro_stop, 0.475, 0.97, show_marker=False)
+
+    # 신전 버튼 클릭
+    macro_stop.wait(0.5)
+    mc.click(macro_stop, 0.62, 0.6, show_marker=False)
+
+    # 스와이프
+    macro_stop.wait(0.5)
+    mc.swipe(macro_stop, macro_stop, 0.365, 0.85, 0.365, 0.7, 0.1, 3, show_marker=False)
+
+    macro_stop.wait(0.5)
+    hour, minute = im.check_rest_time(region)
+
+    # 성 탭
+    macro_stop.wait(0.5)
+    mc.click(macro_stop, 0.475, 0.97, show_marker=False)
+
+    # 오차 대비 여유 시간 1분 추가
+    return hour * 60 * 60 + (minute + 1) * 60
+
+
 def rebirth():
     # 환생 버튼
     mc.click(macro_stop, 0.538, 0.47, show_marker=False)
@@ -244,8 +268,9 @@ def run_macro(shutdown, macro, region):
                 rest_for_the_soul_check = True
 
                 print(f'{datetime.datetime.now().strftime("%H:%M")} - ⛔ 영혼의 휴식 체크 중...')
-                rs.set_rest_for_the_soul(shutdown, macro_stop, target_path, image_matcher, region)
-                macro_stop.wait(5)
+
+                remain_time = check_remaining_rest_time(region["REST_TIME_POS"])
+                rs.set_rest_for_the_soul(shutdown, macro_stop, target_path, remain_time)
 
             # 영혼의 휴식 중일 경우 매크로 일시중지
             if rs.rest_start.is_set():
@@ -255,6 +280,7 @@ def run_macro(shutdown, macro, region):
                     continue
 
                 print(f'{datetime.datetime.now().strftime("%H:%M")} - 🚥 매크로 재시작')
+                rest_for_the_soul_check = False
                 continue
 
         # 웨이브 조건 체크
@@ -362,10 +388,11 @@ def run_command(
         is_repeat: bool, 
         region: dict[str, tuple[float, float, float, float]]
     ):
-    global last_error, state
+    global last_error, state, rest_for_the_soul_check
 
     try:
         while not shutdown.is_set() and not macro_stop.is_set():
+            rest_for_the_soul_check = False
             is_rebirth = False
             wave = 0
 

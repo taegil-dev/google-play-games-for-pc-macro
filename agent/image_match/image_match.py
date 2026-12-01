@@ -166,7 +166,7 @@ def check_rest_time(REST_TIME_POS):
     # OCR 분석
     text = ocr.recognize_jpeg(jpeg)
 
-    match = re.search(r"([0-9]{2})H([0-5][0-9])M", text)
+    match = re.search(r"([0-9]{2})H\s*([0-5][0-9])M", text)
 
     if not match:
         return 99, 59

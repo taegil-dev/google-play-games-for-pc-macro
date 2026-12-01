@@ -542,7 +542,7 @@ multi_macros = {
                 "ignore": {"condition": "gold", "type": "higher", "goal": "1ap"}},
 
             {"name": "영웅 및 성 강화", 
-                "goal": "1au",
+                "goal": "1av",
                 "sequence": macros["영웅 및 성 강화"]["data"],
                 "ignore": {"condition": "wave", "type": "higher", "goal": 8500}},
 
