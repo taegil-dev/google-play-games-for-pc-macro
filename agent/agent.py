@@ -280,12 +280,12 @@ def select_menu(multi_macro_names: list[str], macro_names: list[str]):
 
 
 def execute_on_local():
-    data = load_macros()
-    multi_macro_names = [name for name, _ in data['multi_macros'].items()]
-    macro_names = [name for name, _ in data['macros'].items()]
-
     while not shutdown.is_set():
         if rm.state == "idle":
+            data = load_macros()
+            multi_macro_names = [name for name, _ in data['multi_macros'].items()]
+            macro_names = [name for name, _ in data['macros'].items()]
+            
             kind, macro_name = select_menu(multi_macro_names, macro_names)
             macro = data[kind][macro_name]
 
