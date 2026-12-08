@@ -1,0 +1,140 @@
+{
+  "header": {
+    "conditions": {
+      "wave": {
+        "type": "number"
+      },
+      "time": {
+        "type": "time"
+      },
+      "rebirth": {
+        "type": "condition"
+      }
+    }
+  },
+  "sequences": {
+    "영입 시퀀스": [
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "영웅 해제 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "등반 영웅 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "첫번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "테스트 시퀀스": [
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ]
+  },
+  "macros": {
+    "영입": [
+      {
+        "type": "sequence",
+        "name": "영입 시퀀스"
+      }
+    ],
+    "퀘스트 30 오픈": [
+      {
+        "type": "sequence",
+        "name": "영입 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 영웅 프리셋 시퀀스"
+      }
+    ],
+    "테스트": [
+      {
+        "type": "sequence",
+        "name": "테스트 시퀀스"
+      }
+    ]
+  },
+  "multi_macros": {
+    "멀티 매크로": {
+      "rebirth": [
+        {
+          "type": "macro",
+          "name": "영입",
+          "condition": {
+            "type": "wave",
+            "compare": "lower",
+            "value": 10
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "condition": {
+            "type": "wave",
+            "compare": "lower",
+            "value": 10
+          }
+        }
+      ],
+      "time": [
+        {
+          "type": "macro",
+          "name": "영입",
+          "condition": {
+            "type": "wave",
+            "compare": "lower",
+            "value": 10
+          },
+          "ignore": {
+            "type": "time",
+            "compare": "lower",
+            "value": 100
+          }
+        }
+      ]
+    },
+    "asd": {}
+  }
+}

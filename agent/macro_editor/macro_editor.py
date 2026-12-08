@@ -3,17 +3,48 @@ from os import name
 import sys
 from pathlib import Path
 
-from PySide6.QtCore import Qt
-from PySide6.QtWidgets import (
+from PySide6.QtCore import Qt, QSize # type: ignore
+from PySide6.QtWidgets import ( # type: ignore
     QApplication, QAbstractItemView, QComboBox, QFileDialog, QHBoxLayout,
     QInputDialog, QLabel, QListWidget, QListWidgetItem, QMainWindow,
     QMessageBox, QPushButton, QSplitter, QTabWidget, QVBoxLayout, QWidget,
+    QTreeWidget, QTreeWidgetItem, QProxyStyle, QStyle, QStyleOption, 
+    QHeaderView, QToolButton, QStyledItemDelegate, QStyleOptionViewItem
 )
-from PySide6.QtGui import QShortcut, QKeySequence
+from PySide6.QtGui import QShortcut, QKeySequence, QIcon, QPixmap, QPainter # type: ignore
 
 import ef2.pos as p
 
 BASE_DIR = Path(__file__).resolve().parent
+INDENT_ROLE = Qt.ItemDataRole.UserRole + 1
+
+class TreeStyle(QProxyStyle):
+    def drawPrimitive(self, element, option, painter, widget=None):
+        if element == QStyle.PrimitiveElement.PE_IndicatorBranch:
+            if option.state & QStyle.StateFlag.State_Children:
+                option = QStyleOption(option)
+
+                rect = option.rect
+                rect.setLeft(rect.right() - 5)
+                option.rect = rect
+
+        super().drawPrimitive(element, option, painter, widget)
+
+class IndentDelegate(QStyledItemDelegate):
+    def paint(self, painter, option, index):
+        indent = index.data(INDENT_ROLE) or 0
+
+        opt = QStyleOptionViewItem(option)
+        opt.rect.adjust(indent, 0, 0, 0)
+
+        super().paint(painter, opt, index)
+
+    def sizeHint(self, option, index):
+        size = super().sizeHint(option, index)
+        indent = index.data(INDENT_ROLE) or 0
+
+        size.setWidth(size.width() + indent)
+        return size
 
 
 def read_json(name):
@@ -29,6 +60,33 @@ def write_json(name, data):
     tmp.replace(path)
 
 
+def rename_type(type, reverse=False):
+    if reverse:
+        if type == "multi_macros": 
+            return "multi_macro"
+        elif type == "macros": 
+            return "macro"
+        elif type == "sequences": 
+            return "sequence"
+        else: 
+            return type
+
+    if type == "multi_macro": 
+        return "multi_macros"
+    elif type == "macro": 
+        return "macros"
+    elif type == "sequence": 
+        return "sequences"
+    elif type == "root":
+        return type
+    elif type == "condition" or type == "pos" or type == "delay": 
+        return type
+    elif type == "multi_macros" or type == "macros" or type == "sequences":
+        return type
+    else: 
+        return None
+
+
 class Editor(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -37,98 +95,334 @@ class Editor(QMainWindow):
         self.color = Qt.black
 
         # 파일 로드
-        self.data = read_json('data.json')
-        self.positions = read_json('positions.json')
-        self.delays = read_json('delays.json')
+        self.macro = read_json('ef2/data.json')
+        self.pos = read_json('ef2/pos.json')
         self.changed = False
+
+        self.icons = {
+            name: QIcon(f"{str(BASE_DIR)}/assets/{name}.png")
+            for name in [
+                "pos",
+                "delay",
+                "sequence",
+                "macro",
+                "multi_macro",
+                "condition"
+            ]
+        }
 
         # 루트
         root = QWidget()
+
         # vertical layout
         layout = QVBoxLayout(root)
-        # 화면 생성
-        self.init_screen(root, layout)
+        # inner layout
+        splitter = QSplitter(Qt.Orientation.Horizontal)
+        layout.addWidget(splitter)
 
+        # 화면 생성
+        self.init_tree(splitter)
+        self.init_screen(splitter)
+        self.init_bottom(layout)
+
+        splitter.setSizes([150, 500])
+        layout.setStretch(0, 1)
+        self.setCentralWidget(root)
+
+
+    def init_tree(self, parent):
+        self.tree = QTreeWidget()
+        self.tree.setIconSize(QSize(20, 20))
+        self.tree.setColumnCount(2)
+        self.tree.setColumnWidth(0, 100)
+        self.tree.setIndentation(20)
+        self.tree.setHeaderHidden(True)
+
+        header = self.tree.header()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
+
+        self.tree.setColumnWidth(1, 28)
+
+        self.tree_style = TreeStyle()
+        self.tree_style.setParent(self.tree)
+        self.tree.setStyle(self.tree_style)
+        self.tree.setExpandsOnDoubleClick(False)
+
+        self.clicked_item = None
+        self.tree.itemClicked.connect(self.tree_item_clicked)
+        self.refresh_tree()
+
+        parent.addWidget(self.tree)
+
+
+
+    def refresh(self, tree=True, steps=True, action_kinds=True, actions=True):
+        if tree:
+            self.clicked_item = None
+            self.refresh_tree()
+        if steps:
+            self.refresh_steps()
+        if action_kinds:
+            self.refresh_action_kinds()
+        if actions:
+            self.refresh_actions()
+
+
+    def tree_item_clicked(self, item, _):
+        data = item.data(0, Qt.ItemDataRole.UserRole)
+        if data is None:
+            return
+
+        if data["type"] == "root":
+            return
+
+        self.clicked_item = {
+            "parent": item.parent() if item.parent() and item.parent().data(0, Qt.ItemDataRole.UserRole) else None,
+            "widget": item,
+            "data": data
+        }
+        self.refresh(tree=False)
+
+
+    def add_tree_item(self, parent, type, name, parent_name=None, condition_child=None, delay=None):
+        item = QTreeWidgetItem(parent, [])
+        self.create_tree_item(item, type, name)
+
+        item.setData(0, Qt.ItemDataRole.UserRole, {
+            "type": type,
+            "name": name,
+            "parent_name": parent_name,
+            "child": condition_child,
+            "delay": delay
+        })
+
+        if type == "multi_macro":
+            macros = self.macro["multi_macros"][name]
+            children = [
+                {
+                    "type": "condition", 
+                    "name": m, 
+                    "parent_name": name,
+                    "child": condition_child
+                } for m in macros
+            ]
+        elif type == "macro":
+            children = self.macro["macros"][name]
+        elif type == "sequence":
+            children = self.macro["sequences"][name]
+        elif type == "condition":
+            children = self.macro["multi_macros"][parent_name][name]
+        else:
+            return item
+
+        for child in children:
+            self.add_tree_item(
+                item,
+                child["type"],
+                child["name"],
+                parent_name=name,
+                condition_child=condition_child,
+                delay=child.get("seconds", None)
+            ) 
+
+        return item
+
+
+    def create_tree_item(self, item, type, name):
+        widget = QWidget()
+        widget.setAutoFillBackground(False)
+        widget.setStyleSheet("background-color: transparent;")
+
+        layout = QHBoxLayout(widget)
+
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+
+        # 타입 아이콘
+        icon = QLabel()
+        icon.setPixmap(self.icons[type].pixmap(20, 20))
+        icon.setFixedSize(20, 20)
+        layout.addWidget(icon)
+
+        # 이름
+        label = QLabel(name)
+        layout.addWidget(label)
+        self.tree.setItemWidget(item, 0, widget)
+
+
+    def refresh_tree(self):
+        self.tree.clear()
+
+        root = QTreeWidgetItem(self.tree, ["ef2"])
+        multi_macro_root = QTreeWidgetItem(root)
+        multi_macro_root.setData(0, Qt.ItemDataRole.UserRole, {"type": "root", "name": "multi_macros"})
+
+        macro_root = QTreeWidgetItem(root)
+        macro_root.setData(0, Qt.ItemDataRole.UserRole, {"type": "root", "name": "macros"})
+
+        sequence_root = QTreeWidgetItem(root)
+        sequence_root.setData(0, Qt.ItemDataRole.UserRole, {"type": "root", "name": "sequences"})
+
+        for name in self.macro.get("multi_macros", []):
+            self.add_tree_item(multi_macro_root, "multi_macro", name)
+            
+        for name in self.macro.get("macros", []):
+            self.add_tree_item(macro_root, "macro", name)
+
+        for name in self.macro.get("sequences", []):
+            self.add_tree_item(sequence_root, "sequence", name)
+
+        self.create_item_widget(multi_macro_root, "multi_macros")
+        self.create_item_widget(macro_root, "macros")
+        self.create_item_widget(sequence_root, "sequences")
+
+
+    def create_item_widget(self, item, name):
+        widget = QWidget()
+        widget.setAutoFillBackground(False)
+        widget.setStyleSheet("background-color: transparent;")
+
+        layout = QHBoxLayout(widget)
+
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+
+        label = QLabel(name)
+        layout.addWidget(label)
+
+        # 자식 추가 버튼
+        btn = QToolButton()
+        btn.setText("+")
+        btn.setStyleSheet("""
+            QToolButton {
+                border: none;
+                border-radius: 4px;
+                font-size: 18px;
+            }
+
+            QToolButton:hover {
+                background: rgba(128, 128, 128, 0.2);
+            }
+
+            QToolButton:pressed {
+                background: rgba(128, 128, 128, 0.4);
+            }
+        """)
+        btn.setAutoRaise(True)
+        btn.setFixedSize(20, 20)
+        btn.setToolTip("자식 노드 추가")
+
+        btn.clicked.connect(lambda: self.add_child_node(name))
+        layout.addWidget(btn)
+
+        # 남은 공간을 오른쪽으로 밀어냄
+        layout.addStretch(1)
+        self.tree.setItemWidget(item, 0, widget)
+
+
+    def add_child_node(self, name):
+        new, ok = QInputDialog.getText(
+            self,
+            f"{name} 추가",
+            "이름을 입력하세요:"
+        )
+        print(f"add_child_node: {name}, {new}, {ok}")
+
+        if new:
+            if name in ("macros", "sequences"):
+                self.macro[name][new] = []
+            elif name == "multi_macros":
+                self.macro[name][new] = {}
+            else:
+                return
+            
+            self.refresh_node("root", name)
+            self.mark()
+
+
+    def iter_tree_items(self, parent=None):
+        if parent is None:
+            parent = self.tree.invisibleRootItem()
+
+        for i in range(parent.childCount()):
+            item = parent.child(i)
+
+            yield item
+            yield from self.iter_tree_items(item)
+
+
+    def refresh_node(self, parent_type, parent_name):
+        targets = []
+
+        for item in self.iter_tree_items():
+            data = item.data(0, Qt.ItemDataRole.UserRole)
+
+            if not data:
+                continue
+
+            if (
+                data["type"] == parent_type
+                and data["name"] == parent_name
+            ):
+                targets.append(item)
+
+        for item in targets:
+            expanded = item.isExpanded()
+
+            item.takeChildren()
+
+            if parent_type == "root":
+                for name in self.macro[parent_name]:
+                    self.add_tree_item(item, rename_type(parent_name, reverse=True), name)
+            elif parent_type == "multi_macro":
+                self.add_tree_item(item, "multi_macro", parent_name)
+            else:
+                children = self.macro[rename_type(parent_type)][parent_name]
+                for child in children:
+                    self.add_tree_item(
+                        item,
+                        child["type"],
+                        child["name"],
+                        parent_name=child["name"],
+                    )
+
+            item.setExpanded(expanded)
+
+
+    def init_screen(self, parent):
+        # 내부 레이아웃
+        widget = QWidget()
+        center_layout = QHBoxLayout(widget)
+
+        # 실행 순서 표시
+        self.init_steps(center_layout)
+        self.init_actions(center_layout)
+        # self.macro_steps: dict[str, QListWidget] = {"multi_macros": None, "macros": None, "sequences": None}
+        # self.draw_data_steps(multi_macro_layout, "다중 매크로", "multi_macros")
+        # self.draw_data_steps(macro_layout, "매크로", "macros")
+        # self.draw_data_steps(sequence_layout, "시퀀스", "sequences")
+        # 동작 목록 표시
+        # self.draw_base_list(macro_layout, "macros")
+        # self.draw_base_list(sequence_layout, "sequences")
+        # center_layout.setStretch(3, 1)
+        parent.addWidget(widget)
+
+
+    def init_bottom(self, layout: QVBoxLayout):
         # horizontal layout
-        bottom = QHBoxLayout()
+        widget = QWidget()
+        bottom = QHBoxLayout(widget)
         self.status = QLabel('기존 JSON 데이터를 불러왔습니다.')
         bottom.addWidget(self.status, 1)
+
         save_btn = QPushButton('JSON 저장 (Ctrl+S)')
         save_btn.clicked.connect(self.save)
         bottom.addWidget(save_btn)
-        layout.addLayout(bottom)
+
+        layout.addWidget(widget)
         QShortcut(QKeySequence.Save, self, activated=self.save)
-        self.refresh_data("sequences")
-        self.refresh_data("macros")
-
-    def init_screen(self, root: QWidget, layout: QVBoxLayout):
-        # 상단 탭
-        self.tabs = QTabWidget()
-        layout.addWidget(self.tabs)
-        self.setCentralWidget(root)
-        
-        self.multi_macro_tab = QWidget()
-        self.macro_tab = QWidget()
-        self.sequence_tab = QWidget()
-        self.tabs.addTab(self.multi_macro_tab, '다중 매크로 편집')
-        self.tabs.addTab(self.macro_tab, '매크로 편집')
-        self.tabs.addTab(self.sequence_tab, '시퀀스 편집')
-
-        # 내부 레이아웃
-        multi_macro_layout = QHBoxLayout(self.multi_macro_tab)
-        macro_layout = QHBoxLayout(self.macro_tab)
-        sequence_layout = QHBoxLayout(self.sequence_tab)
-
-        # 목록 생성
-        self.data_list: dict[str, QListWidget] = {"multi_macros": None, "macros": None, "sequences": None}
-        self.draw_data_list(multi_macro_layout, "다중 매크로", "multi_macros")
-        self.draw_data_list(macro_layout, "매크로", "macros")
-        self.draw_data_list(sequence_layout, "시퀀스", "sequences")
-        # 실행 순서 표시
-        self.data_steps: dict[str, QListWidget] = {"multi_macros": None, "macros": None, "sequences": None}
-        self.draw_data_steps(multi_macro_layout, "다중 매크로", "multi_macros")
-        self.draw_data_steps(macro_layout, "매크로", "macros")
-        self.draw_data_steps(sequence_layout, "시퀀스", "sequences")
-        # 동작 목록 표시
-        self.draw_base_list(macro_layout, "macros")
-        self.draw_base_list(sequence_layout, "sequences")
-
-
-
-    def draw_data_list(self, layout, label, type):
-        # 왼쪽 컨테이너
-        left = QVBoxLayout()
-        left.addWidget(QLabel(f'{label} 목록'))
-
-        # 데이터 목록
-        self.data_list[type] = QListWidget()
-        self.data_list[type].currentTextChanged.connect(lambda name: self.show_data(name, type))
-        left.addWidget(self.data_list[type])
-
-        # 하단 버튼
-        bottom_row = QHBoxLayout()
-        self.button('추가', lambda: self.add_data(label, type), bottom_row)
-        self.button('이름 변경', lambda: self.rename_data(label, type), bottom_row)
-        self.button('삭제', lambda: self.delete_data(label, type), bottom_row)
-        left.addLayout(bottom_row)
-
-        # 왼쪽 컨테이너 추가
-        layout.addLayout(left, 2)
-
-
-    def add_data(self, label, type):
-        name, ok = QInputDialog.getText(self, f'새 {label}', f'{label} 이름:')
-        name = name.strip()
-        if not ok or not name:
-            return
-        
-        if name in self.data[type]:
-            QMessageBox.warning(self, '중복', f'이미 존재하는 {label}입니다.')
-            return
-        
-        self.data[type][name] = []
-        self.mark()
-        self.refresh_data(type, select=name)
 
 
     def rename_data(self, label, type):
@@ -141,13 +435,13 @@ class Editor(QMainWindow):
         if not ok or not name or name == old: 
             return
         
-        if name in self.data[type]:
+        if name in self.macro[type]:
             QMessageBox.warning(self, '중복', f'이미 존재하는 {label}입니다.')
             return
         
-        self.data[type] = {(name if name == old else value) : value for name, value in self.data[type].items()}
+        self.macro[type] = {(name if name == old else value) : value for name, value in self.macro[type].items()}
         if type == "sequences":
-            for blocks in self.data["macros"].values():
+            for blocks in self.macro["macros"].values():
                 for block in blocks:
                     if block['sequence'] == old: block['sequence'] = name
 
@@ -165,7 +459,7 @@ class Editor(QMainWindow):
             return
 
         if type == "sequences":
-            used = [k for k, blocks in self.data["macros"].items() if any(b['sequence'] == name for b in blocks)]
+            used = [k for k, blocks in self.macro["macros"].items() if any(b['sequence'] == name for b in blocks)]
             if used:
                 QMessageBox.warning(self, '삭제 불가', '다음 매크로에서 사용 중입니다: ' + ', '.join(used))
                 return
@@ -173,178 +467,235 @@ class Editor(QMainWindow):
         if QMessageBox.question(self, '삭제', f'"{name}" {label}를 삭제할까요?') != QMessageBox.Yes: 
             return
         
-        del self.data[type][name]
+        del self.macro[type][name]
 
         self.mark()
         self.refresh_data(type)
 
 
-    def refresh_data(self, type, select = None):
-        current = select or self.data_list[type].currentItem() and self.data_list[type].currentItem().text()
-
-        self.data_list[type].blockSignals(True)
-        self.data_list[type].clear()
-        self.data_list[type].addItems(list(self.data[type]))
-        self.data_list[type].blockSignals(False)
-
-        if current in self.data[type]:
-            self.data_list[type].setCurrentRow(list(self.data[type]).index(current))
-        elif self.data[type]:
-            self.data_list[type].setCurrentRow(0)
-        else:
-            self.data_steps[type].clear()
-
-        if type == "sequences":
-            self.refresh_available_sequences()
-
-
-
-    def refresh_available_sequences(self):
-        self.available_sequences.clear()
-        self.available_sequences.addItems(list(self.data["sequences"]))
-
-
-    # 시퀀스 선택 시 해당 시퀀스 순서 표시
-    def show_data(self, name, type):
-        self.data_steps[type].clear()
-        if type == "macros":
-            for block in self.data[type].get(name, []):
-                self.data_steps[type].addItem(f"{block['name']}  →  {block['sequence']}")
-        elif type == "sequences":
-            for step in self.data[type].get(name, []):
-                if step['type'] == 'custom_delay':
-                    label = f"딜레이 {step['seconds']}초"
-                else:
-                    label = f"{step['type'].upper()}  |  {step['name']}"
-                self.data_steps[type].addItem(label)
-
-
-    def draw_data_steps(self, layout, label, type):
+    def init_steps(self, layout):
         # 중앙 컨테이너
         center = QVBoxLayout()
-        center.addWidget(QLabel(f'선택한 {label}의 실행 순서'))
+        center.addWidget(
+            QLabel(f'선택한 {self.clicked_item["data"]["name"]}의 실행 순서' if self.clicked_item else f'선택 시 실행 순서 표시')
+        )
         # 순서 목록
-        self.data_steps[type] = QListWidget()
-        if type == "sequences":
-            self.data_steps[type].setSelectionMode(QAbstractItemView.SingleSelection)
-
-        center.addWidget(self.data_steps[type])
+        self.steps = QListWidget()
+        self.steps.setIconSize(QSize(30, 30))
+        self.steps.setItemDelegate(IndentDelegate(self.steps))
+        # self.steps.setSelectionMode(QAbstractItemView.SingleSelection)
+        center.addWidget(self.steps)
 
         # 하단 버튼
         bottom_row = QHBoxLayout()
-        self.button('↑ 위로', lambda: self.move_step(-1, type), bottom_row)
-        self.button('↓ 아래로', lambda: self.move_step(1, type), bottom_row)
-        self.button('제거', lambda: self.remove_step(type), bottom_row)
+        bottom_row.addWidget(QPushButton('↑ 위로'))
+        bottom_row.addWidget(QPushButton('↓ 아래로'))
+        bottom_row.addWidget(QPushButton('제거'))
         center.addLayout(bottom_row)
 
         # 중앙 컨테이너 추가
         layout.addLayout(center, 3)
 
 
-    def move_step(self, delta, type):
-        # 현재 선택한 작업 찾기
-        name = self.selected_data(type)
-        if not name:
-            return
-        
-        current_step = self.data_steps[type].currentRow()
-        result_step = current_step + delta
-        # 예외 처리
-        if current_step < 0 or result_step < 0 or result_step >= len(self.data[type][name]): 
+    def init_actions(self, layout):
+        # 오른쪽 컨테이너
+        right = QVBoxLayout()
+        right.addWidget(QLabel('저장된 데이터'), 0, Qt.AlignmentFlag.AlignTop)
+
+        right_bottom = QVBoxLayout()
+        right.addLayout(right_bottom, 1)
+
+        self.action_list = QListWidget()
+        self.action_list.itemDoubleClicked.connect(self.add_step)
+        self.action_list.addItem('선택된 데이터가 없습니다.')
+
+        self.action_kind = QComboBox()
+        self.action_kind.currentIndexChanged.connect(self.refresh_actions)
+
+        self.action_filter = QComboBox()
+        self.action_filter.setEditable(True)
+        self.action_filter.setInsertPolicy(QComboBox.NoInsert)
+        self.action_filter.lineEdit().setPlaceholderText('목록에서 선택하거나 검색')
+        self.action_filter.lineEdit().textEdited.connect(self.filter_actions)
+
+        right_bottom.addWidget(self.action_kind)
+        right_bottom.addWidget(self.action_filter)
+        right_bottom.addWidget(self.action_list)
+
+        label = QWidget()
+        label.setLayout(QHBoxLayout())
+        label.layout().addWidget(QLabel('선택한 동작을 실행 순서에 추가'))
+        right.addWidget(label, 0)
+        layout.addLayout(right, 2)
+
+
+    def add_step(self):
+        clicked_action = self.action_list.currentItem()
+        if not clicked_action:
             return
 
-        # 스왑
-        steps = self.data[type][name]
-        steps[current_step], steps[result_step] = steps[result_step], steps[current_step]
-        
+        data = clicked_action.data(Qt.ItemDataRole.UserRole)
+        if not data:
+            return
+
+        type = data.get("type")
+        name = data.get("name")
+        parent = self.clicked_item["widget"]
+
+        parent_data = parent.data(0, Qt.ItemDataRole.UserRole)
+        parent_type = rename_type(parent_data["type"])
+        parent_name = parent_data["name"]
+
+        index = self.steps.currentRow()
+        if index < 0:
+            index = 0
+
+        if parent_type in ("macros", "sequences"):
+            if type == "delay":
+                if index == 0:
+                    self.macro[parent_type][parent_name].append({"type": type, "name": name, "seconds": 1})
+                else:
+                    self.macro[parent_type][parent_name].insert(index + 1, {"type": type, "name": name, "seconds": 1})
+            else:
+                if index == 0:
+                    self.macro[parent_type][parent_name].append({"type": type, "name": name})
+                else:
+                    self.macro[parent_type][parent_name].insert(index + 1, {"type": type, "name": name})
+
+            self.action_list.setCurrentItem(self.action_list.item(index + 1))
+
+        self.refresh_node(parent_data["type"], parent_data["name"])
+        self.refresh(tree=False, actions=False, action_kinds=False)
         self.mark()
-        self.show_data(name, type)
-        self.data_steps[type].setCurrentRow(result_step)
+        
+
+    def refresh_steps(self):
+        if self.clicked_item is None:
+            return
+
+        self.steps.clear()
+        type = rename_type(self.clicked_item["data"]["type"])
+        name = self.clicked_item["data"]["name"]
+
+        if type in ("pos", "delay"):
+            parent = self.clicked_item["parent"]
+        else:
+            parent = self.clicked_item["widget"]
+
+        index = 0
+        parent_data = parent.data(0, Qt.ItemDataRole.UserRole)
+        if parent_data:
+            index = parent.indexOfChild(self.clicked_item["widget"])
+            type = rename_type(parent_data["type"])
+            name = parent_data["name"]
+
+            item = QListWidgetItem(self.icons[parent_data["type"]], f"{name}")
+            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsSelectable)
+            self.steps.addItem(item)
+
+        if type == "multi_macros":
+            macros = self.macro["multi_macros"][name]
+            children = [
+                {"type": "condition", "name": m, "data": macros[m]} for m in macros
+            ]
+            for macro in children:
+                item = QListWidgetItem(self.icons[macro['type']], f"{macro['name']}")
+                item.setData(INDENT_ROLE, 30)
+                self.steps.addItem(item)
+
+                for step in macro["data"]:
+                    delay = step.get('seconds', '')
+                    item = QListWidgetItem(
+                        self.icons[step['type']],
+                        f"{step['name']} {delay}{"초" if delay else ''}"
+                    )
+                    item.setData(INDENT_ROLE, 60)
+                    self.steps.addItem(item)
+        elif type == "condition":
+            for step in self.macro["multi_macros"][parent_data["parent_name"]][name]:
+                delay = step.get('seconds', '')
+                item = QListWidgetItem(
+                    self.icons[step['type']],
+                    f"{step['name']} {delay}{"초" if delay else ''}"
+                )
+                item.setData(INDENT_ROLE, 30)
+                self.steps.addItem(item)
+        else:
+            for step in self.macro[type].get(name, []):
+                delay = step.get('seconds', '')
+                item = QListWidgetItem(
+                    self.icons[step['type']],
+                    f"{step['name']} {delay}{"초" if delay else ''}"
+                )
+                item.setData(INDENT_ROLE, 30)
+                self.steps.addItem(item)
+
+        self.steps.setCurrentItem(self.steps.item(index + 1))
+
+
+    def refresh_action_kinds(self):
+        self.action_kind.clear()
+
+        if self.clicked_item is None:
+            return
+
+        type = self.clicked_item.get("data", {}).get("type", None)
+        if type is None:
+            return
+        
+        if type == "multi_macro" or type == "condition":
+            types = ["macro", "sequence", "pos", "delay"]
+            for item in types:
+                self.action_kind.addItem(self.icons[item], item)
+        elif type == "macro":
+            types = ["sequence", "pos", "delay"]
+            for item in types:
+                self.action_kind.addItem(self.icons[item], item)
+        elif type == "sequence":
+            types = ["pos", "delay"]
+            for item in types:
+                self.action_kind.addItem(self.icons[item], item)
+
+        self.action_kind.setCurrentIndex(0)
+        
+
+    def refresh_actions(self):
+        self.action_list.clear()
+
+        type = self.action_kind.currentText().lower().strip()
+        if not type:
+            self.action_list.addItem('선택된 데이터가 없습니다.')
+            return
+
+        if type == "pos":
+            for name in self.pos:
+                widget = QListWidgetItem(self.icons["pos"], name)
+                widget.setData(Qt.ItemDataRole.UserRole, {"type": "pos", "name": name})
+                self.action_list.addItem(widget)
+        elif type == "delay":
+            widget = QListWidgetItem(self.icons["delay"], "1초")
+            widget.setData(Qt.ItemDataRole.UserRole, {"type": "delay", "name": "딜레이", "seconds": 1})
+            self.action_list.addItem(widget)
+        else:
+            for item in self.macro[rename_type(type)]:
+                widget = QListWidgetItem(self.icons[type], item)
+                widget.setData(Qt.ItemDataRole.UserRole, {"type": type, "name": item})
+                self.action_list.addItem(widget)
 
 
     def remove_step(self, type):
         # 현재 선택한 작업 찾기
         name = self.selected_data(type)
 
-        current_step = self.data_steps[type].currentRow()
+        current_step = self.macro_steps[type].currentRow()
         if not name or current_step < 0: 
             return
         
-        del self.data[type][name][current_step]
+        del self.macro[type][name][current_step]
 
         self.mark()
         self.show_data(name, type)
-        self.data_steps[type].setCurrentRow(min(current_step, self.data_steps[type].count() - 1))
-
-
-    def selected_data(self, type):
-        item = self.data_list[type].currentItem()
-        return item.text() if item else None
-
-
-    def draw_base_list(self, layout, type):
-        # 오른쪽 컨테이너
-        right = QVBoxLayout()
-        if type == "sequences":
-            right.addWidget(QLabel('미리 정의된 동작'))
-        elif type == "macros":
-            right.addWidget(QLabel('사용할 시퀀스'))
-
-        if type == "sequences":
-            # 동작 종류 선택 박스
-            self.action_kind = QComboBox()
-            self.action_kind.addItems(['POS', 'DELAY'])
-            self.action_kind.currentIndexChanged.connect(self.refresh_actions)
-            right.addWidget(self.action_kind)
-
-            # 동작 검색
-            self.action_filter = QComboBox()
-            self.action_filter.setEditable(True)
-            self.action_filter.setInsertPolicy(QComboBox.NoInsert)
-            self.action_filter.lineEdit().setPlaceholderText('목록에서 선택하거나 검색')
-            right.addWidget(self.action_filter)
-
-            # 동작 리스트
-            self.action_list = QListWidget()
-            self.action_list.itemDoubleClicked.connect(lambda _: self.add_step(type))
-            right.addWidget(self.action_list)
-
-            self.action_filter.lineEdit().textEdited.connect(self.filter_actions)
-            self.refresh_actions()
-        elif type == "macros":
-            # 사용할 시퀀스 목록
-            self.available_sequences = QListWidget()
-            self.available_sequences.itemDoubleClicked.connect(lambda _: self.add_step(type))
-            right.addWidget(self.available_sequences)
-
-        self.button('선택한 동작 추가 →', lambda: self.add_step(type), right)
-        layout.addLayout(right, 2)
-
-
-    def add_step(self, type):
-        name = self.selected_data(type)
-        if type == "sequences":
-            item = self.action_list.currentItem()
-        elif type == "macros":
-            item = self.available_sequences.currentItem()
-
-        if not name or not item: 
-            return
-
-        if type == "sequences":
-            kind = 'pos' if self.action_kind.currentText() == 'POS' else 'delay'
-        elif type == "macros":
-            kind = item.text()
-        index = self.data_steps[type].currentRow()
-        at = index + 1 if index >= 0 else len(self.data[type][name])
-        if type == "sequences":
-            self.data[type][name].insert(at, {'type': kind, 'name': item.text()})
-        elif type == "macros":
-            self.data[type][name].insert(at, {'name': kind, 'sequence': kind})
-
-        self.mark()
-        self.show_data(name, type)
-        self.data_steps[type].setCurrentRow(at)
+        self.macro_steps[type].setCurrentRow(min(current_step, self.macro_steps[type].count() - 1))
 
 
     # 동작 검색
@@ -354,23 +705,6 @@ class Editor(QMainWindow):
             item.setHidden(query.casefold() not in item.text().casefold())
 
 
-    def refresh_actions(self):
-        self.action_filter.blockSignals(True)
-        self.action_filter.clear()
-        self.action_filter.blockSignals(False)
-        self.action_list.clear()
-        values = self.positions if self.action_kind.currentText() == 'POS' else self.delays
-        self.action_list.addItems(list(values))
-
-
-
-    def button(self, text, callback, parent_layout):
-        b = QPushButton(text)
-        b.clicked.connect(callback)
-        parent_layout.addWidget(b)
-        return b
-    
-
     def mark(self):
         self.changed = True
         self.status.setText('저장되지 않은 변경사항이 있습니다.')
@@ -379,13 +713,14 @@ class Editor(QMainWindow):
 
     def save(self):
         try:
-            write_json('data.json', self.data)
+            write_json('ef2/data.json', self.macro)
         except Exception as e:
             QMessageBox.critical(self, '저장 실패', str(e))
             return
         self.changed = False
         self.setWindowTitle('Macro Sequence Editor')
         self.status.setText('data.json 저장 완료')
+
 
     def closeEvent(self, event):
         if self.changed:
