@@ -37,27 +37,24 @@ logging.getLogger("httpx").setLevel(logging.WARNING)
 logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(message)s')
 
 
-def load_macros():
-    path = BASE_DIR / "macro.py"
+def load_data():
+    data_path = BASE_DIR / "macro_editor" / "ef2" / "data.json"
+    pos_path = BASE_DIR / "macro_editor" / "ef2" / "pos.json"
+    region_path = BASE_DIR / "macro_editor" / "ef2" / "region.json"
 
-    if not path.is_file():
-        raise FileNotFoundError(f"매크로 파일을 찾을 수 없습니다: {path}")
+    with data_path.open('r', encoding='utf-8') as f:
+        data = json.load(f)
 
-    spec = importlib.util.spec_from_file_location(
-        "external_macros",
-        path
-    )
+    with pos_path.open('r', encoding='utf-8') as f:
+        pos = json.load(f)
 
-    if spec is None or spec.loader is None:
-        raise RuntimeError("매크로 파일을 로드할 수 없습니다.")
-
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
+    with region_path.open('r', encoding='utf-8') as f:
+        region = json.load(f)
 
     return {
-        "macros": module.macros,
-        "multi_macros": module.multi_macros,
-        "region": p.region
+        "data": data,
+        "pos": pos,
+        "region": region
     }
 
 
@@ -170,13 +167,13 @@ def execute(command: dict[str, Any], command_id: str):
         if not macro_name:
             raise ValueError('Missing macro name')
         
-        data = load_macros()
+        data = load_data()
 
         if kind == 'RUN_MACRO':
-            macro = data["macros"][macro_name]
+            macro = data["data"]["macros"][macro_name]
 
         elif kind == 'RUN_MULTI_MACRO':
-            macro = data["multi_macros"][macro_name]
+            macro = data["data"]["multi_macros"][macro_name]
 
         if not macro:
             raise ValueError(f'Unknown macro: {macro_name}')
@@ -185,10 +182,11 @@ def execute(command: dict[str, Any], command_id: str):
             post_command_result, 
             post_repeat_command, 
             command_id, 
+            macro_name,
             macro, 
             kind, 
-            is_repeat, 
-            data["region"])
+            is_repeat,
+            data)
     else:
         raise ValueError(f'Unsupported command: {kind}')
 
@@ -282,12 +280,12 @@ def select_menu(multi_macro_names: list[str], macro_names: list[str]):
 def execute_on_local():
     while not shutdown.is_set():
         if rm.state == "idle":
-            data = load_macros()
-            multi_macro_names = [name for name, _ in data['multi_macros'].items()]
-            macro_names = [name for name, _ in data['macros'].items()]
+            data = load_data()
+            multi_macro_names = [name for name, _ in data["data"]['multi_macros'].items()]
+            macro_names = [name for name, _ in data['data']['macros'].items()]
             
             kind, macro_name = select_menu(multi_macro_names, macro_names)
-            macro = data[kind][macro_name]
+            macro = data["data"][kind][macro_name]
 
             print(f"{datetime.datetime.now().strftime("%H:%M")} - 🔁 반복 실행 여부 선택")
             is_repeat = select_yes_no()
@@ -298,11 +296,12 @@ def execute_on_local():
                 post_command_result, 
                 post_repeat_command, 
                 shutdown,
-                None, 
+                None,
+                macro_name,
                 macro, 
                 kind, 
                 is_repeat, 
-                data["region"])
+                data)
 
         shutdown.wait(2)
 
@@ -334,6 +333,8 @@ def main():
 
 def apply_restart():
     print("\n바탕화면에 있는 바로가기 파일을 찾고 있습니다...\n")
+
+    mc.window_width = [0.335, 0.658]  
 
     # 바탕화면 경로 가져오기; 윈도우 환경에 따라 절대적인 경로가 다르기 때문에 컴퓨터에 저장되어 있는 바탕화면 경로를 가져오는 방법을 사용
     buffer = ctypes.create_unicode_buffer(260)

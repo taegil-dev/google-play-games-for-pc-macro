@@ -4,24 +4,40 @@
       "wave": {
         "type": "number"
       },
+      "gold": {
+        "type": "string"
+      },
       "time": {
         "type": "time"
       },
       "rebirth": {
         "type": "condition"
+      },
+      "continue": {
+        "type": "condition"
+      },
+      "rest": {
+        "type": "condition"
+      },
+      "empty": {
+        "type": "condition"
       }
     }
   },
   "sequences": {
-    "영입 시퀀스": [
+    "환생 시퀀스": [
+      {
+        "type": "pos",
+        "name": "2배 환생 버튼"
+      },
       {
         "type": "delay",
         "name": "딜레이",
-        "seconds": 1
+        "seconds": 5
       },
       {
         "type": "pos",
-        "name": "영웅 해제 버튼"
+        "name": "영웅 탭"
       },
       {
         "type": "delay",
@@ -29,7 +45,330 @@
         "seconds": 1
       }
     ],
-    "등반 영웅 프리셋 시퀀스": [
+    "이어하기 시퀀스": [
+      {
+        "type": "pos",
+        "name": "이어하기 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 0.2
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      },
+      {
+        "type": "pos",
+        "name": "중앙 성"
+      }
+    ],
+    "영혼의 휴식 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "신전 버튼"
+      },
+      {
+        "type": "swipe",
+        "name": "스와이프"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "영입 시퀀스": [
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "pos",
+        "name": "영입 및 구매 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영입 새로고침 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영입 및 구매 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영입 새로고침 실패 시 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "비서 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "성채 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "비서 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "비서 확인 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "비서 완료 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "양궁 시퀀스": [
+      {
+        "type": "pos",
+        "name": "길드 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "건물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "놀이터 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "양궁 시작 버튼"
+      }
+    ],
+    "양궁 닫기 시퀀스": [
+      {
+        "type": "pos",
+        "name": "양궁 닫기 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "길드 닫기 버튼"
+      }
+    ],
+    "영웅 및 성 강화 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "성 자동 강화 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "성 자동 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "등반 프리셋 시퀀스": [
       {
         "type": "pos",
         "name": "성 탭"
@@ -40,11 +379,34 @@
       },
       {
         "type": "pos",
-        "name": "첫번째 영웅 버튼"
+        "name": "두번째 유물 버튼"
       },
       {
         "type": "pos",
-        "name": "두번째 유물 버튼"
+        "name": "다섯번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 확장 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
       },
       {
         "type": "pos",
@@ -64,29 +426,617 @@
         "seconds": 1
       }
     ],
-    "테스트 시퀀스": [
+    "퀘스트 오픈 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "네번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "첫번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
       {
         "type": "delay",
         "name": "딜레이",
         "seconds": 1
       }
+    ],
+    "병사 최대 레벨 증가 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "일곱번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "병사 레벨 증가 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "네번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "병사 레벨업 감소 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "다섯번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "여섯번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 골드 잠금 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "첫번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "다섯번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 0.5
+      },
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 0.5
+      }
+    ],
+    "등반 영웅 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "다섯번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 스와이프 시퀀스": [
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "pos",
+        "name": "스와이프"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "스와이프"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "pos",
+        "name": "스와이프"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "29 퀘스트 오픈 및 레벨업 시퀀스": [
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "pos",
+        "name": "29 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "29 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "29 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "29 퀘스트 레벨업 맥스 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "30 퀘스트 오픈 및 레벨업 시퀀스": [
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "pos",
+        "name": "30 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "30 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "30 퀘스트 오픈 및 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "30 퀘스트 레벨업 맥스 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "8000 영웅 프리셋 변경 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "9700 영웅 프리셋 변경 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "네번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "10000 영웅 프리셋 변경 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "다섯번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "영웅 자동 강화 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "세번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "네번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "테스트 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "딜레이 10초 시퀀스": [
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 10
+      }
+    ],
+    "딜레이 5초 시퀀스": [
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 5
+      }
     ]
   },
   "macros": {
+    "환생": [
+      {
+        "type": "sequence",
+        "name": "환생 시퀀스"
+      }
+    ],
+    "이어하기": [
+      {
+        "type": "sequence",
+        "name": "이어하기 시퀀스"
+      }
+    ],
+    "영혼의 휴식": [
+      {
+        "type": "sequence",
+        "name": "영혼의 휴식 시퀀스"
+      }
+    ],
+    "양궁 시작": [
+      {
+        "type": "sequence",
+        "name": "양궁 시퀀스"
+      }
+    ],
+    "양궁 끝": [
+      {
+        "type": "sequence",
+        "name": "양궁 닫기 시퀀스"
+      }
+    ],
     "영입": [
       {
         "type": "sequence",
         "name": "영입 시퀀스"
       }
     ],
-    "퀘스트 30 오픈": [
+    "비서": [
       {
         "type": "sequence",
-        "name": "영입 시퀀스"
-      },
+        "name": "비서 시퀀스"
+      }
+    ],
+    "등반 영웅 프리셋": [
       {
         "type": "sequence",
         "name": "등반 영웅 프리셋 시퀀스"
+      }
+    ],
+    "영웅 및 성 강화": [
+      {
+        "type": "sequence",
+        "name": "영웅 및 성 강화 시퀀스"
+      }
+    ],
+    "퀘스트 29 레벨업": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 확장 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "딜레이 10초 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "퀘스트 골드 잠금 시퀀스"
+      }
+    ],
+    "퀘스트 30 오픈": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 오픈 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "딜레이 5초 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 시퀀스"
+      }
+    ],
+    "퀘스트 30 레벨업": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 확장 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "딜레이 10초 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "퀘스트 골드 잠금 시퀀스"
+      }
+    ],
+    "웨이브 8000": [
+      {
+        "type": "sequence",
+        "name": "병사 레벨업 감소 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "8000 영웅 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 시퀀스"
+      }
+    ],
+    "웨이브 9700": [
+      {
+        "type": "sequence",
+        "name": "병사 레벨업 감소 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "9700 영웅 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "병사 레벨 증가 프리셋 시퀀스"
+      }
+    ],
+    "웨이브 10000": [
+      {
+        "type": "sequence",
+        "name": "병사 레벨업 감소 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "10000 영웅 프리셋 변경 시퀀스"
       }
     ],
     "테스트": [
@@ -97,44 +1047,276 @@
     ]
   },
   "multi_macros": {
-    "멀티 매크로": {
+    "자동 환생": {
       "rebirth": [
         {
           "type": "macro",
-          "name": "영입",
-          "condition": {
-            "type": "wave",
-            "compare": "lower",
-            "value": 10
-          }
-        },
+          "name": "환생"
+        }
+      ],
+      "continue": [
         {
           "type": "macro",
-          "name": "영입",
-          "condition": {
-            "type": "wave",
-            "compare": "lower",
-            "value": 10
-          }
+          "name": "이어하기"
         }
       ],
       "time": [
         {
           "type": "macro",
-          "name": "영입",
-          "condition": {
-            "type": "wave",
-            "compare": "lower",
-            "value": 10
-          },
+          "name": "등반 영웅 프리셋",
+          "goal": "00:00",
           "ignore": {
-            "type": "time",
-            "compare": "lower",
-            "value": 100
+            "type": "wave",
+            "compare": "higher",
+            "value": 9000
           }
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "00:00"
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "00:35",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "50ao"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "비서",
+          "goal": "01:00"
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "15:00"
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "30:00"
+        }
+      ],
+      "gold": [
+        {
+          "type": "macro",
+          "name": "퀘스트 29 레벨업",
+          "goal": "3ao",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "1ap"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "1an",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 8000
+          }
+        },
+        {
+          "type": "macro",
+          "name": "퀘스트 30 오픈",
+          "goal": "130ao",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "1ap"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "100au",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 8500
+          }
+        },
+        {
+          "type": "macro",
+          "name": "퀘스트 30 레벨업",
+          "goal": "300au",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 9000
+          }
+        }
+      ],
+      "wave": [
+        {
+          "type": "macro",
+          "name": "웨이브 9700",
+          "goal": 9705,
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 10000
+          }
+        },
+        {
+          "type": "macro",
+          "name": "웨이브 10000",
+          "goal": 10150
         }
       ]
     },
-    "asd": {}
+    "자동 환생 및 영휴": {
+      "rebirth": [
+        {
+          "type": "macro",
+          "name": "환생"
+        }
+      ],
+      "rest": [
+        {
+          "type": "macro",
+          "name": "영혼의 휴식"
+        }
+      ],
+      "time": [
+        {
+          "type": "macro",
+          "name": "등반 영웅 프리셋",
+          "goal": "00:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 9000
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "00:00"
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "00:35",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "50ao"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "비서",
+          "goal": "01:00"
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "15:00"
+        },
+        {
+          "type": "macro",
+          "name": "영입",
+          "goal": "30:00"
+        }
+      ],
+      "gold": [
+        {
+          "type": "macro",
+          "name": "퀘스트 29 레벨업",
+          "goal": "3ao",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "1ap"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "1an",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 8000
+          }
+        },
+        {
+          "type": "macro",
+          "name": "퀘스트 30 오픈",
+          "goal": "130ao",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "1ap"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "1av",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 8500
+          }
+        },
+        {
+          "type": "macro",
+          "name": "퀘스트 30 레벨업",
+          "goal": "300au",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 9000
+          }
+        }
+      ],
+      "wave": [
+        {
+          "type": "macro",
+          "name": "웨이브 9700",
+          "goal": 9705,
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 10000
+          }
+        },
+        {
+          "type": "macro",
+          "name": "웨이브 10000",
+          "goal": 10005
+        }
+      ]
+    },
+    "양궁": {
+      "empty": [
+        {
+          "type": "macro",
+          "name": "양궁 시작"
+        },
+        {
+          "type": "macro",
+          "name": "양궁 끝"
+        }
+      ]
+    },
+    "테스트": {
+      "gold": [
+        {
+          "type": "macro",
+          "name": "테스트",
+          "goal": "1an"
+        }
+      ]
+    }
   }
 }

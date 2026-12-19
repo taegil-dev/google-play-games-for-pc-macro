@@ -10,6 +10,8 @@ user32 = ctypes.windll.user32
 user32.PrintWindow.argtypes = [wintypes.HWND, wintypes.HDC, wintypes.UINT]
 user32.PrintWindow.restype = wintypes.BOOL
 
+window_width = [0.335, 0.658]  # 게임 창의 가로 비율 범위 (왼쪽, 오른쪽)
+
 
 def find_game_child() -> int:
     matches = []
@@ -68,12 +70,13 @@ def capture_jpeg(
 
             if not (0 <= x1 < x2 <= 1 and 0 <= y1 < y2 <= 1):
                 raise ValueError("Invalid SCREEN_REGION")
-
+        
+            width_ratio = window_width[1] - window_width[0];
             image = image.crop((
-                int(image.width * x1),
+                int(image.width * window_width[0] + (image.width * width_ratio * x1)),
                 int(image.height * y1),
-                int(image.width * x2),
-                int(image.height * y2),
+                int(image.width * window_width[0] + (image.width * width_ratio * x2)),
+                int(image.height * y2)
             ))
     finally:
         mem.SelectObject(old)

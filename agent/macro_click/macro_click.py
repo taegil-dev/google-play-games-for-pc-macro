@@ -7,6 +7,8 @@ import macro_click.show_click_marker as click_marker
 
 __all__ = ["click", "swipe"]
 
+window_width = [0.335, 0.658]  # 게임 창의 가로 비율 범위 (왼쪽, 오른쪽)
+
 
 def find_game_child() -> int:
     matches = []
@@ -24,6 +26,7 @@ def find_game_child() -> int:
     
     return matches[0]
 
+
 def coords(hwnd: int, rx: float, ry: float) -> tuple[int, int]:
     if not (0 <= rx <= 1 and 0 <= ry <= 1):
         raise ValueError('Coordinate ratios must be between 0 and 1')
@@ -33,12 +36,14 @@ def coords(hwnd: int, rx: float, ry: float) -> tuple[int, int]:
     width = right - left
     height = bottom - top
 
-    x = int(width * rx)
+    width_ratio = window_width[1] - window_width[0]
+    x = int(width * window_width[0] + (width * width_ratio * rx))
     y = int(height * ry)
 
     if width <= 0 or height <= 0:
         raise RuntimeError('Game client area has zero size')
     return x, y
+
 
 def click(macro_stop, rx: float, ry: float, duration: float = .05, show_marker: bool = True):
     hwnd = find_game_child()
@@ -62,8 +67,8 @@ def click(macro_stop, rx: float, ry: float, duration: float = .05, show_marker: 
         win32api.MAKELONG(x, y)
     )
 
-    if show_marker:
-        click_marker.show_click_marker(hwnd, x, y)
+    # if show_marker:
+    click_marker.show_click_marker(hwnd, x, y)
 
     try:
         macro_stop.wait(duration)
@@ -126,8 +131,8 @@ def swipe(
                 win32api.MAKELONG(x, y)
             )
 
-            if show_marker:
-                click_marker.show_click_marker(hwnd, x, y)
+            # if show_marker:
+            click_marker.show_click_marker(hwnd, x, y)
 
     finally:
         win32gui.PostMessage(
