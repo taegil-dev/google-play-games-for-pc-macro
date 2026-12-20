@@ -32,20 +32,23 @@ jobs:
         working-directory: ./agent
         shell: pwsh
         run: |
-          pyinstaller --distpath dist agent.spec
-          pyinstaller --distpath dist updater.spec
+          pyinstaller --distpath "." agent.spec
+          pyinstaller --distpath "." updater.spec
+          pyinstaller --distpath "." ./macro_editor/editor.spec
 
       - name: Create ZIP
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force package
 
-          Copy-Item ./agent/dist/agent.exe package/
-          Copy-Item ./agent/dist/updater.exe package/
+          Copy-Item ./agent/agent.exe package/
+          Copy-Item ./agent/updater.exe package/
+          Copy-Item ./agent/editor.exe package/
 
           Copy-Item ./agent/.env.example package/
-          Copy-Item ./agent/macro.py package/
           Copy-Item ./agent/version.json package/
+          Copy-Item ./agent/macro_editor/assets -Destination package/assets -Recurse
+          Copy-Item ./agent/macro_editor/ef2 -Destination package/ef2 -Recurse
           Copy-Item ./agent/templates -Destination package/templates -Recurse
           Compress-Archive -Path package/* -DestinationPath release.zip
 
