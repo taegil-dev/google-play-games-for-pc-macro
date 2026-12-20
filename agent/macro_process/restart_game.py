@@ -54,9 +54,9 @@ def restart_init():
             break
 
         capture_jpeg = sc.capture_jpeg(hwnd, region=START_MENU_REGION)
-        matched = image_matcher.match(capture_jpeg, "start_menu", threshold=0.9)["matched"]
+        matched = image_matcher.match(capture_jpeg, "start_menu", threshold=0.9)
         print(f"start_menu matched: {matched}")
-        if matched:
+        if matched["matched"]:
             break
         restart_shutdown.wait(2)
         
