@@ -42,7 +42,10 @@ jobs:
 
           Copy-Item ./agent/agent.exe package/
           Copy-Item ./agent/updater.exe package/
-          Copy-Item ./agent/macro_editor/editor.exe -Destination package/macro_editor/editor.exe
+
+          New-Item -ItemType Directory -Force package/macro_editor
+
+          Copy-Item ./agent/macro_editor/editor.exe package/macro_editor/
 
           Copy-Item ./agent/.env.example package/
           Copy-Item ./agent/version.json package/
