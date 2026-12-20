@@ -58,6 +58,7 @@ def restart_init():
             break
         restart_shutdown.wait(2)
         
+    restart_shutdown.wait(1)
     mc.click(restart_shutdown, 0.51, 0.05, show_marker=False)
 
     # 오프라인 등반 창 뜨면 제거
