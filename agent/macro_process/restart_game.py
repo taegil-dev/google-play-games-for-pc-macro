@@ -10,12 +10,21 @@ from pathlib import Path
 import env_data.env_data as env
 import macro_click.macro_click as mc
 import macro_process.ef2.rest_for_the_soul as rs
+import image_match.image_match as im
+import window_capture.screen_capture as sc
 
 
 PROCESS_KEYWORDS = ["play games"]
 restart_shutdown = threading.Event()
 restart = threading.Event()
 restart_pause = threading.Event()
+
+START_MENU_REGION = (0.09, 0.08, 0.91, 0.16)
+
+image_matcher = im.ImageMatcher()
+templates_dir = env.BASE_DIR / "templates"
+
+image_matcher.load_template("start_menu", templates_dir / "start_menu.jpg")
 
 
 def alt_tab():
@@ -39,7 +48,16 @@ def alt_tab():
 
 def restart_init():
     # 첫 화면 제거
-    restart_shutdown.wait(10)
+    while True:
+        hwnd = find_game_child()
+        if not hwnd:
+            break
+
+        capture_jpeg = sc.capture_jpeg(hwnd, region=START_MENU_REGION)
+        if image_matcher.match(capture_jpeg, "start_menu", threshold=0.9)["matched"]:
+            break
+        restart_shutdown.wait(2)
+        
     mc.click(restart_shutdown, 0.51, 0.05, show_marker=False)
 
     # 오프라인 등반 창 뜨면 제거

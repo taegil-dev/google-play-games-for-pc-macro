@@ -24,33 +24,15 @@ image_matcher.load_template("continue", templates_dir / "continue.jpg")
 image_matcher.load_template("continue_end", templates_dir / "continue_end.jpg")
 image_matcher.load_template("arrow_target", templates_dir / "arrow_target.jpg")
 image_matcher.load_template("rest", templates_dir / "rest.jpg")
+image_matcher.load_template("start_menu", templates_dir / "start_menu.jpg")
 
 region = read_json_file(BASE_DIR / "macro_editor/ef2/region.json")
 
 
 
-capture_jpeg = sc.capture_jpeg(sc.find_game_child(), region=region.get("GOLD_POS"))
-print(im.check_gold(region.get("GOLD_POS")))
-
-# result = image_matcher.match(capture_jpeg, "rest", threshold=0.8)
-
-# print(f"Rest match result: {result['matched']}, confidence: {result['confidence']}")
-
-# region = p.region["REST_TIME_POS"]
-
-# hour, minute = im.check_rest_time(region)
-
-# print(f"Rest time: {hour} hours, {minute} minutes")
-
-# jpeg = sc.capture_jpeg(sc.find_game_child(), region=region)
+capture_jpeg = sc.capture_jpeg(sc.find_game_child(), region=(0.09, 0.08, 0.91, 0.16))
+print(image_matcher.match(capture_jpeg, "start_menu", threshold=0.9))
+# print(im.check_gold(region.get("GOLD_POS")))
 
 with open("test.jpg", "wb") as f:
     f.write(capture_jpeg)
-
-
-
-
-
-# mc.swipe(threading.Event(), threading.Event(), p.pos["스와이프"][1], p.pos["스와이프"][2], p.pos["스와이프"][3], p.pos["스와이프"][4], p.pos["스와이프"][5], p.pos["스와이프"][6])
-# mc.click(threading.Event(), 0.5, 0.4)
-# sleep(1)
