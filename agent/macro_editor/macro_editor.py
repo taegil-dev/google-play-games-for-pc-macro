@@ -13,8 +13,10 @@ from PySide6.QtWidgets import ( # type: ignore
 )
 from PySide6.QtGui import QShortcut, QKeySequence, QIcon, QPixmap, QPainter # type: ignore
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = getattr(sys, "frozen", False) and Path(sys.executable).resolve().parent or Path(__file__).resolve().parent
 INDENT_ROLE = Qt.ItemDataRole.UserRole + 1
+
+TITLE = "매크로 에디터"
 
 class TreeStyle(QProxyStyle):
     def drawPrimitive(self, element, option, painter, widget=None):
@@ -45,14 +47,12 @@ class IndentDelegate(QStyledItemDelegate):
         return size
 
 
-def read_json(name):
-    path = BASE_DIR / name
+def read_json(path):
     with path.open('r', encoding='utf-8') as f:
         return json.load(f)
 
 
-def write_json(name, data):
-    path = BASE_DIR / name
+def write_json(path, data):
     tmp = path.with_suffix(path.suffix + '.tmp')
     tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     tmp.replace(path)
@@ -89,10 +89,11 @@ class Editor(QMainWindow):
         self.setWindowTitle('매크로 에디터')
         self.resize(1600, 900)
         self.color = Qt.black
+        self.setWindowOpacity(0.95)
 
         # 파일 로드
-        self.macro = read_json('ef2/data.json')
-        self.pos = read_json('ef2/pos.json')
+        self.macro = read_json(BASE_DIR / 'ef2/data.json')
+        self.pos = read_json(BASE_DIR / 'ef2/pos.json')
         self.changed = False
 
         self.icons = {
@@ -154,63 +155,45 @@ class Editor(QMainWindow):
         parent.addWidget(self.tree)
 
 
-
-    def refresh(self, tree=True, steps=True, action_kinds=True, actions=True):
-        if tree:
-            self.clicked_item = None
-            self.refresh_tree()
-        if steps:
-            self.refresh_steps()
-        if action_kinds:
-            self.refresh_action_kinds()
-        if actions:
-            self.refresh_actions()
-
-
     def tree_item_clicked(self, item, _):
         data = item.data(0, Qt.ItemDataRole.UserRole)
         if data is None:
+            self.refresh_action_kinds()
+            self.refresh_actions()
             return
 
         if data["type"] == "root":
+            self.refresh_action_kinds()
+            self.refresh_actions()
             return
 
-        self.clicked_item = {
-            "parent": item.parent() if item.parent() and item.parent().data(0, Qt.ItemDataRole.UserRole) else None,
-            "widget": item,
-            "data": data
-        }
-        self.refresh(tree=False)
+        self.clicked_item = data
+        
+        self.refresh_steps()
+        self.refresh_action_kinds()
+        self.refresh_actions()
 
 
-    def add_tree_item(self, parent, type, name, parent_name=None, condition_child=None, delay=None):
+    def add_tree_item(self, parent, type, name, pos=[]):
         item = QTreeWidgetItem(parent, [])
         self.create_tree_item(item, type, name)
 
         item.setData(0, Qt.ItemDataRole.UserRole, {
             "type": type,
             "name": name,
-            "parent_name": parent_name,
-            "child": condition_child,
-            "delay": delay
+            "pos": pos,
         })
 
         if type == "multi_macro":
             macros = self.macro["multi_macros"][name]
-            children = [
-                {
-                    "type": "condition", 
-                    "name": m, 
-                    "parent_name": name,
-                    "child": condition_child
-                } for m in macros
-            ]
+            children = [{"type": "condition", "name": m} for m in macros]
         elif type == "macro":
             children = self.macro["macros"][name]
         elif type == "sequence":
             children = self.macro["sequences"][name]
         elif type == "condition":
-            children = self.macro["multi_macros"][parent_name][name]
+            parent_data = parent.data(0, Qt.ItemDataRole.UserRole)
+            children = self.macro["multi_macros"][parent_data["name"]][name]
         else:
             return item
 
@@ -219,9 +202,7 @@ class Editor(QMainWindow):
                 item,
                 child["type"],
                 child["name"],
-                parent_name=name,
-                condition_child=condition_child,
-                delay=child.get("seconds", None)
+                pos=pos + [{"type": type, "name": name}],
             ) 
 
         return item
@@ -343,17 +324,14 @@ class Editor(QMainWindow):
             if not data:
                 continue
 
-            if (
-                data["type"] == parent_type
-                and data["name"] == parent_name
-            ):
+            if (data["type"] == parent_type and data["name"] == parent_name):
                 targets.append(item)
 
         for item in targets:
             expanded = item.isExpanded()
-
             item.takeChildren()
 
+            data = item.data(0, Qt.ItemDataRole.UserRole)
             if parent_type == "root":
                 for name in self.macro[parent_name]:
                     self.add_tree_item(item, rename_type(parent_name, reverse=True), name)
@@ -370,16 +348,16 @@ class Editor(QMainWindow):
                         item,
                         child["type"],
                         child["name"],
-                        parent_name=parent_name,
+                        pos=data["pos"] + [{"type": parent_type, "name": parent_name}],
                     ) 
             elif parent_type == "condition":
-                children = self.macro["multi_macros"][item.data(0, Qt.ItemDataRole.UserRole)[parent_type]][parent_name]
+                children = self.macro["multi_macros"][data["pos"][0]["name"]][data["name"]]
                 for child in children:
                     self.add_tree_item(
                         item,
                         child["type"],
                         child["name"],
-                        parent_name=parent_name,
+                        pos=data["pos"] + [{"type": parent_type, "name": parent_name}],
                     )
             else:
                 children = self.macro[rename_type(parent_type)][parent_name]
@@ -388,7 +366,7 @@ class Editor(QMainWindow):
                         item,
                         child["type"],
                         child["name"],
-                        parent_name=child["name"],
+                        pos=data["pos"] + [{"type": parent_type, "name": parent_name}],
                     )
 
             item.setExpanded(expanded)
@@ -471,13 +449,13 @@ class Editor(QMainWindow):
         # 중앙 컨테이너
         center = QVBoxLayout()
         center.addWidget(
-            QLabel(f'선택한 {self.clicked_item["data"]["name"]}의 실행 순서' if self.clicked_item else f'선택 시 실행 순서 표시')
+            QLabel(f'선택한 {self.clicked_item["name"]}의 실행 순서' if self.clicked_item else f'선택 시 실행 순서 표시')
         )
         # 순서 목록
         self.steps = QListWidget()
         self.steps.setIconSize(QSize(30, 30))
         self.steps.setItemDelegate(IndentDelegate(self.steps))
-        # self.steps.setSelectionMode(QAbstractItemView.SingleSelection)
+        self.steps.currentItemChanged.connect(self.refresh_action_kinds)
         center.addWidget(self.steps)
 
         # 하단 버튼
@@ -535,8 +513,8 @@ class Editor(QMainWindow):
     def add_inner_step(self, list_item, condition, macro_data):
         inner_widget = QWidget()
         inner_layout = QHBoxLayout(inner_widget)
-        inner_layout.setContentsMargins(4, 2, 4, 2)
-        inner_layout.setSpacing(6)
+        inner_layout.setContentsMargins(20, 2, 20, 2)
+        # inner_layout.setSpacing(6)
         inner_layout.addStretch(1)
 
         if self.macro["header"]["conditions"][condition]["type"] != "condition":
@@ -616,13 +594,7 @@ class Editor(QMainWindow):
         macro_index = data["index"]
 
         if name == "condition_value":
-            if not self.macro["multi_macros"][multi_macro_name][condition_name][macro_index].get("condition", None):
-                self.macro["multi_macros"][multi_macro_name][condition_name][macro_index]["condition"] = {
-                    "compare": "lower",
-                    "value": text
-                }
-            else:
-                self.macro["multi_macros"][multi_macro_name][condition_name][macro_index]["condition"]["value"] = text
+            self.macro["multi_macros"][multi_macro_name][condition_name][macro_index]["goal"] = text
         elif name == "ignore_condition":
             if not self.macro["multi_macros"][multi_macro_name][condition_name][macro_index].get("ignore", None):
                 self.macro["multi_macros"][multi_macro_name][condition_name][macro_index]["ignore"] = {
@@ -665,52 +637,41 @@ class Editor(QMainWindow):
 
         type = data.get("type")
         name = data.get("name")
-        parent = self.clicked_item["widget"]
-
-        parent_data = parent.data(0, Qt.ItemDataRole.UserRole)
-        parent_type = rename_type(parent_data["type"])
-        parent_name = parent_data["name"]
 
         index = self.steps.currentRow()
-        if index < 0:
-            index = 0
+        if index <= 0:
+            parent_data = self.clicked_item
+            pos = parent_data["pos"]
+            parent_type = rename_type(parent_data["type"])
+            parent_name = parent_data["name"]
+        else:
+            parent_data = self.steps.item(index).data(Qt.ItemDataRole.UserRole)
+            pos = parent_data["pos"]
+            parent_type = rename_type(parent_data["type"])
+            parent_name = parent_data["name"]
 
         if parent_type == "multi_macros":
             if self.macro[parent_type][parent_name].get(name, None) is not None:
                 return
-            
-            if index == 0:
-                self.macro[parent_type][parent_name][name] = []
-            else:
-                self.macro[parent_type][parent_name][name].insert(index + 1, [])
+                        
+            self.macro[parent_type][parent_name][name] = []
 
-            self.action_list.setCurrentItem(self.action_list.item(index + 1))
         elif parent_type == "conditions":
             data = {"type": type, "name": name, "goal": ""}
-            if index == 0:
-                self.macro[parent_type][parent_name].append(data)
-            else:
-                self.macro[parent_type][parent_name].insert(index + 1, data)
+            self.macro["multi_macros"][pos[0]["name"]][parent_name].append(data)
 
-            self.action_list.setCurrentItem(self.action_list.item(index + 1))
             parent_type = "multi_macros"
-            parent_name = parent_data["parent_name"]
-        elif parent_type in ("macros", "sequences"):
+            parent_name = pos[0]["name"]
+        elif parent_type == "macros":
+            self.macro[parent_type][parent_name].append({"type": type, "name": name})
+        elif parent_type == "sequences":
             if type == "delay":
-                if index == 0:
-                    self.macro[parent_type][parent_name].append({"type": type, "name": name, "seconds": 1})
-                else:
-                    self.macro[parent_type][parent_name].insert(index + 1, {"type": type, "name": name, "seconds": 1})
+                self.macro[parent_type][parent_name].append({"type": type, "name": name, "seconds": 1})
             else:
-                if index == 0:
-                    self.macro[parent_type][parent_name].append({"type": type, "name": name})
-                else:
-                    self.macro[parent_type][parent_name].insert(index + 1, {"type": type, "name": name})
-
-            self.action_list.setCurrentItem(self.action_list.item(index + 1))
+                self.macro[parent_type][parent_name].append({"type": type, "name": name})
 
         self.refresh_node(parent_data["type"], parent_data["name"])
-        self.refresh(tree=False, actions=False, action_kinds=False)
+        self.refresh_steps()
         self.mark()
         
 
@@ -719,29 +680,37 @@ class Editor(QMainWindow):
             return
 
         self.steps.clear()
-        type = rename_type(self.clicked_item["data"]["type"])
-        name = self.clicked_item["data"]["name"]
+        data = self.clicked_item
+        type = rename_type(data["type"])
+        name = data["name"]
 
-        if type in ("pos", "delay"):
-            parent = self.clicked_item["parent"]
+        if type in ("pos", "swipe", "delay"):
+            parent = data["pos"][len(data["pos"]) - 1]
+            widget_name = parent["name"]
+            widget_type = parent["type"]
         else:
-            parent = self.clicked_item["widget"]
+            widget_name = name
+            widget_type = data["type"]
 
-        index = 0
-        parent_data = parent.data(0, Qt.ItemDataRole.UserRole)
-        if parent_data:
-            index = parent.indexOfChild(self.clicked_item["widget"])
-            type = rename_type(parent_data["type"])
-            name = parent_data["name"]
+        # steps 최상위
+        item = QListWidgetItem(self.icons[widget_type], widget_name)
+        item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsSelectable)
+        self.steps.addItem(item)
 
-            item = QListWidgetItem(self.icons[parent_data["type"]], f"{name}")
-            item.setFlags(item.flags() & ~Qt.ItemFlag.ItemIsSelectable)
-            self.steps.addItem(item)
+        if type == "multi_macros":
+            macros = self.macro[type][name]
+            pos = [{"type": type, "name": name}]
+        elif type == "conditions":
+            macros = self.macro["multi_macros"][data["pos"][0]["name"]][name]
+            pos = data["pos"] + [{"type": "condition", "name": name}]
+        elif type in ("macros", "sequences"):
+            macros = self.macro[type][name]
+            pos = data["pos"] + [{"type": type, "name": name}]
+        else:
+            macros = self.macro[rename_type(parent["type"])][parent["name"]]
+            pos = data["pos"]
 
-        macros = self.macro[rename_type(type)].get(name, []) if type != "conditions" else self.macro["multi_macros"][parent_data["parent_name"]][name]
-        pos = [{"type": type, "name": name}] if type != "conditions" else [{"type": "multi_macros", "name": parent_data["parent_name"]}, {"type": "condition", "name": name}]
         self.refresh_steps_recursive(type, name, macros, pos, indent=1)
-        self.steps.setCurrentItem(self.steps.item(index + 1))
 
 
     def refresh_steps_recursive(self, type, name, data, pos, indent=1):
@@ -804,7 +773,11 @@ class Editor(QMainWindow):
         if self.clicked_item is None:
             return
 
-        type = self.clicked_item.get("data", {}).get("type", None)
+        if self.steps.currentRow() <= 0:
+            type = self.clicked_item.get("type", None)
+        else:
+            type = self.steps.currentItem().data(Qt.ItemDataRole.UserRole).get("type", None)
+
         if type is None:
             return
         
@@ -821,7 +794,7 @@ class Editor(QMainWindow):
             for item in types:
                 self.action_kind.addItem(self.icons[item], item)
         elif type == "sequence":
-            types = ["pos", "delay"]
+            types = ["pos", "swipe", "delay"]
             for item in types:
                 self.action_kind.addItem(self.icons[item], item)
 
@@ -838,9 +811,18 @@ class Editor(QMainWindow):
 
         if type == "pos":
             for name in self.pos:
-                widget = QListWidgetItem(self.icons["pos"], name)
-                widget.setData(Qt.ItemDataRole.UserRole, {"type": "pos", "name": name})
-                self.action_list.addItem(widget)
+                click_type = self.pos[name][0]
+                if click_type == "click":
+                    widget = QListWidgetItem(self.icons["pos"], name)
+                    widget.setData(Qt.ItemDataRole.UserRole, {"type": "pos", "name": name})
+                    self.action_list.addItem(widget)
+        elif type == "swipe":
+            for name in self.pos:
+                click_type = self.pos[name][0]
+                if click_type == "swipe":
+                    widget = QListWidgetItem(self.icons["swipe"], name)
+                    widget.setData(Qt.ItemDataRole.UserRole, {"type": "swipe", "name": name})
+                    self.action_list.addItem(widget)
         elif type == "delay":
             widget = QListWidgetItem(self.icons["delay"], "1초")
             widget.setData(Qt.ItemDataRole.UserRole, {"type": "delay", "name": "딜레이", "seconds": 1})
@@ -872,17 +854,17 @@ class Editor(QMainWindow):
     def mark(self):
         self.changed = True
         self.status.setText('저장되지 않은 변경사항이 있습니다.')
-        self.setWindowTitle('Macro Sequence Editor *')
+        self.setWindowTitle(f'{TITLE} *')
 
 
     def save(self):
         try:
-            write_json('ef2/data.json', self.macro)
+            write_json(BASE_DIR / 'ef2/data.json', self.macro)
         except Exception as e:
             QMessageBox.critical(self, '저장 실패', str(e))
             return
         self.changed = False
-        self.setWindowTitle('Macro Sequence Editor')
+        self.setWindowTitle(TITLE)
         self.status.setText('data.json 저장 완료')
 
 
@@ -901,7 +883,7 @@ class Editor(QMainWindow):
 if __name__ == '__main__':
     app = QApplication(sys.argv)
     app.setStyle("Fusion")
-    # background-color: #18181b;
+    app.setWindowIcon(QIcon(str(BASE_DIR / "favicon.ico")))
     app.setStyleSheet("""
         QWidget {
             background-color: transparent;

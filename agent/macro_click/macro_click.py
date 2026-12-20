@@ -67,8 +67,8 @@ def click(macro_stop, rx: float, ry: float, duration: float = .05, show_marker: 
         win32api.MAKELONG(x, y)
     )
 
-    # if show_marker:
-    click_marker.show_click_marker(hwnd, x, y)
+    if show_marker:
+        click_marker.show_click_marker(hwnd, x, y)
 
     try:
         macro_stop.wait(duration)
@@ -131,8 +131,8 @@ def swipe(
                 win32api.MAKELONG(x, y)
             )
 
-            # if show_marker:
-            click_marker.show_click_marker(hwnd, x, y)
+            if show_marker:
+                click_marker.show_click_marker(hwnd, x, y)
 
     finally:
         win32gui.PostMessage(

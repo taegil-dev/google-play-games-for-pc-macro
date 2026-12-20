@@ -21,7 +21,6 @@ import macro_click.macro_click as mc
 from window_capture.screen_uploader import start_screen_thread
 from macro_process import run_macro as rm, restart_game as rg
 from updater import check_update as cu
-from macro_editor.ef2 import pos as p
 
 
 BASE_DIR = getattr(sys, "frozen", False) and Path(sys.executable).resolve().parent or Path(__file__).resolve().parent

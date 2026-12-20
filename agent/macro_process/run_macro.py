@@ -67,35 +67,39 @@ def rebirth_sequence(rebirth, continue_seq):
 def ignore_condition(sequence_name: str, ignore: dict[str, Any]) -> bool:
     if not ignore:
         return False
+
+    type = ignore["type"]
+    compare = ignore["compare"]
+    value = ignore["value"]
     
-    if ignore['type'] == 'wave':
+    if type == 'wave':
         floor = im.check_floor(_data["region"]["WAVE_POS"], _data["region"]["WAVE_POS2"])
         if floor is None:
             return False
         
-        if(ignore['compare'] == 'lower' and floor < ignore['goal']):
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} < 목표 웨이브 {ignore["goal"]}')
+        if(compare == 'lower' and floor < int(value)):
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} < 목표 웨이브 {value}')
             return True
         
-        elif (ignore['compare'] == 'higher' and floor > ignore['goal']):
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} > 목표 웨이브 {ignore["goal"]}')
+        elif (compare == 'higher' and floor > int(value)):
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} > 목표 웨이브 {value}')
             return True
         
-    elif ignore['type'] == 'gold':
+    elif type == 'gold':
         gold_info = im.check_gold(_data["region"]["GOLD_POS"])
         if not gold_info:
             return False
         
         gold_str = f"{gold_info['value']}{gold_info['unit']}"
-        result = im.compare_gold(gold_str, ignore['goal'])
-        if(ignore['compare'] == 'lower'):
+        result = im.compare_gold(gold_str, value)
+        if(compare == 'lower'):
             if not result:
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} < 목표 골드 {ignore["goal"]}')
+                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} < 목표 골드 {value}')
                 return True
         
-        elif (ignore['compare'] == 'higher'):
+        elif (compare == 'higher'):
             if result:
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} > 목표 골드 {ignore["goal"]}')
+                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} > 목표 골드 {value}')
                 return True
         
     return False
@@ -163,7 +167,7 @@ def run_sequence(shutdown, sequences, rebirth, continue_seq, skip=False):
                             pos_data[6],
                             show_marker=False
                         )
-                else:
+                elif pos["type"] == "delay":
                     pos_data = pos["seconds"]
                     macro_stop.wait(pos_data)
 
@@ -207,7 +211,6 @@ def run_macro(shutdown, macro):
         if not any([condition_wave, condition_gold, condition_time, condition_empty, condition_rebirth]) and not is_normal_macro:
             break
 
-        print("1")
         # 매크로 딜레이
         macro_stop.wait(env.MACRO_DELAY)
         
@@ -262,7 +265,7 @@ def run_macro(shutdown, macro):
 
         # 웨이브 조건 체크
         if condition_wave:
-            goal = condition_wave[0].get("goal", 0)
+            goal = int(condition_wave[0].get("goal", 0))
             name = condition_wave[0].get("name", "Unnamed Sequence")
             ignore = condition_wave[0].get("ignore", None)
 
