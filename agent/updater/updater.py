@@ -9,6 +9,8 @@ import zipfile
 import httpx
 import psutil
 
+import check_update as check_update
+
 BASE_DIR = getattr(sys, "frozen", False) and Path(sys.executable).resolve().parent or Path(__file__).resolve().parent.parent
 
 exclude_files = ["updater.exe", "release.zip", ".env.example"]
@@ -46,7 +48,13 @@ def move_folder_files(src_folder: Path, dest_folder: Path):
 
 def main():
     pid = int(sys.argv[1])
-    assets = json.loads(sys.argv[2])
+
+    update_info = check_update.check_update()
+    if not update_info[0]:
+        print("업데이트 필요 없음")
+        return
+    
+    assets = update_info[1]
 
     # 기존 Agent 종료 대기
     proc = None
@@ -125,9 +133,14 @@ def main():
             move_folder_files(file, BASE_DIR / file.name)
             continue
 
-        os.replace(
-            temp_folder / file.name, 
-            BASE_DIR / file.name)
+        if file.name == "updater.exe":
+            os.replace(
+                temp_folder / file.name, 
+                BASE_DIR / "updater" / file.name)
+        else:
+            os.replace(
+                temp_folder / file.name, 
+                BASE_DIR / file.name)
 
     # version.json의 버전 업데이트; 그냥 json 수정해서 업로드 하면 되지만 개발 중에 귀찮아서 깃헙 릴리즈 태그로 업데이트
     update_version(assets["version"])

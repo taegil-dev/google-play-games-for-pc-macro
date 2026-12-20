@@ -390,7 +390,6 @@ def apply_update():
         [
             updater,
             str(os.getpid()),
-            json.dumps(update_info[1]),
             sys.executable
         ], cwd=BASE_DIR, creationflags=subprocess.CREATE_NEW_CONSOLE)
 

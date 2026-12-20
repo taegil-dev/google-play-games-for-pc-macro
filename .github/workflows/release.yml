@@ -26,7 +26,6 @@ jobs:
           cd agent
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install pyinstaller
 
       - name: Build EXE
         working-directory: ./agent
@@ -34,7 +33,7 @@ jobs:
         run: |
           pyinstaller --distpath "." agent.spec
           pyinstaller --distpath "." updater.spec
-          pyinstaller --distpath "." ./macro_editor/editor.spec
+          pyinstaller --distpath "./macro_editor" ./macro_editor/editor.spec
 
       - name: Create ZIP
         shell: pwsh
@@ -43,12 +42,12 @@ jobs:
 
           Copy-Item ./agent/agent.exe package/
           Copy-Item ./agent/updater.exe package/
-          Copy-Item ./agent/editor.exe package/
+          Copy-Item ./agent/macro_editor/editor.exe -Destination package/macro_editor/editor.exe
 
           Copy-Item ./agent/.env.example package/
           Copy-Item ./agent/version.json package/
-          Copy-Item ./agent/macro_editor/assets -Destination package/assets -Recurse
-          Copy-Item ./agent/macro_editor/ef2 -Destination package/ef2 -Recurse
+          Copy-Item ./agent/macro_editor/assets -Destination package/macro_editor/assets -Recurse
+          Copy-Item ./agent/macro_editor/ef2 -Destination package/macro_editor/ef2 -Recurse
           Copy-Item ./agent/templates -Destination package/templates -Recurse
           Compress-Archive -Path package/* -DestinationPath release.zip
 
