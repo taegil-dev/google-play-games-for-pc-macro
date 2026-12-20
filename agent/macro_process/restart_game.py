@@ -54,7 +54,7 @@ def restart_init():
             break
 
         capture_jpeg = sc.capture_jpeg(hwnd, region=START_MENU_REGION)
-        matched = image_matcher.match(capture_jpeg, "start_menu", threshold=0.9)
+        matched = image_matcher.match(capture_jpeg, "start_menu", threshold=0.3)
         print(f"start_menu matched: {matched}")
         if matched["matched"]:
             break
