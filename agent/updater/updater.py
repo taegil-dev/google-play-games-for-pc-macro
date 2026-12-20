@@ -6,8 +6,8 @@ import subprocess
 import sys
 import zipfile
 
-import httpx
-import psutil
+import httpx # type: ignore
+import psutil # type: ignore
 
 import check_update as check_update
 
@@ -35,15 +35,18 @@ def get_current_version():
 
 
 def move_folder_files(src_folder: Path, dest_folder: Path):
-    dest_folder.mkdir(exist_ok=True)
+    dest_folder.mkdir(parents=True, exist_ok=True)
 
     for file in src_folder.iterdir():
         if file.name in exclude_files:
             continue
 
-        os.replace(
-            src_folder / file.name, 
-            dest_folder / file.name)
+        dest = dest_folder / file.name
+
+        if file.is_dir():
+            move_folder_files(file, dest)
+        else:
+            os.replace(file, dest)
 
 
 def main():

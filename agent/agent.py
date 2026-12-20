@@ -13,8 +13,8 @@ import time
 from typing import Any
 from Lib.pathlib import Path
 import datetime
-import httpx
-from supabase import create_client
+import httpx # type: ignore
+from supabase import create_client # type: ignore
 
 import env_data.env_data as env
 import macro_click.macro_click as mc

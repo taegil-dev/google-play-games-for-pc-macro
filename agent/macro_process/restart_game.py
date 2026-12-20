@@ -1,9 +1,9 @@
 import os
 import time
-import psutil
-import win32api
-import win32gui
-import win32con
+import psutil # type: ignore
+import win32api # type: ignore
+import win32gui # type: ignore
+import win32con # type: ignore
 import threading
 from pathlib import Path
 

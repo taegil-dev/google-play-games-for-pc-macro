@@ -3,8 +3,8 @@ import os
 from pathlib import Path
 import sys
 
-import httpx
-from packaging.version import Version
+import httpx # type: ignore
+from packaging.version import Version # type: ignore
 
 
 BASE_DIR = getattr(sys, "frozen", False) and Path(sys.executable).resolve().parent or Path(__file__).resolve().parent.parent
