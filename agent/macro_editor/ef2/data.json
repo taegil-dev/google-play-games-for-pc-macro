@@ -28,6 +28,26 @@
     "환생 시퀀스": [
       {
         "type": "pos",
+        "name": "환생 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 5
+      },
+      {
+        "type": "pos",
+        "name": "영웅 탭"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "두배 환생 시퀀스": [
+      {
+        "type": "pos",
         "name": "2배 환생 버튼"
       },
       {
@@ -46,15 +66,6 @@
       }
     ],
     "이어하기 시퀀스": [
-      {
-        "type": "pos",
-        "name": "이어하기 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 0.2
-      },
       {
         "type": "pos",
         "name": "중앙 성"
@@ -907,6 +918,12 @@
         "name": "환생 시퀀스"
       }
     ],
+    "두배 환생": [
+      {
+        "type": "sequence",
+        "name": "두배 환생 시퀀스"
+      }
+    ],
     "이어하기": [
       {
         "type": "sequence",
@@ -1101,16 +1118,6 @@
         },
         {
           "type": "macro",
-          "name": "퀘스트 30 오픈",
-          "goal": "13ao",
-          "ignore": {
-            "type": "rest",
-            "compare": "higher",
-            "value": "1ap"
-          }
-        },
-        {
-          "type": "macro",
           "name": "퀘스트 30 레벨업",
           "goal": "100au",
           "ignore": {
@@ -1143,17 +1150,17 @@
         }
       ]
     },
-    "자동 환생 및 영휴": {
+    "자동 두배 환생": {
       "rebirth": [
         {
           "type": "macro",
-          "name": "환생"
+          "name": "두배 환생"
         }
       ],
-      "rest": [
+      "continue": [
         {
           "type": "macro",
-          "name": "영혼의 휴식"
+          "name": "이어하기"
         }
       ],
       "time": [
@@ -1175,7 +1182,7 @@
         {
           "type": "macro",
           "name": "영웅 및 성 강화",
-          "goal": "00:35",
+          "goal": "00:40",
           "ignore": {
             "type": "gold",
             "compare": "higher",
@@ -1211,50 +1218,35 @@
         },
         {
           "type": "macro",
-          "name": "퀘스트 30 오픈",
-          "goal": "130ao",
-          "ignore": {
-            "type": "gold",
-            "compare": "higher",
-            "value": "1ap"
-          }
-        },
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "1av",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 8500
-          }
-        },
-        {
-          "type": "macro",
           "name": "퀘스트 30 레벨업",
-          "goal": "300au",
+          "goal": "100au",
           "ignore": {
             "type": "wave",
             "compare": "higher",
             "value": 9000
           }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "10av"
         }
       ],
       "wave": [
         {
           "type": "macro",
           "name": "웨이브 9700",
-          "goal": 9705,
+          "goal": "10000",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 10000
+            "value": "10300"
           }
         },
         {
           "type": "macro",
           "name": "웨이브 10000",
-          "goal": 10005
+          "goal": "10300"
         }
       ]
     },

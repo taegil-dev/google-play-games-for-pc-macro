@@ -40,28 +40,32 @@ rest_for_the_soul_check = False
 
 def rebirth_sequence(rebirth, continue_seq):
     # 이어하기 체크
-    _continue = im.check_continue(image_matcher, _data["region"]["CONTINUE_POS"])
+    for _ in range(2):
+        mc.click(macro_stop, 0.845, 0.45, show_marker=False)
+        macro_stop.wait(1)
+
+    # 버튼을 눌렀는데 아직 환생창이 있으면 환생
+    _continue = im.check_rebirth(image_matcher, _data["region"]["REBIRTH_POS"])
 
     # 매크로 결과에 넣을 웨이브 탐지 단, 환생창이 있을 경우 중앙 웨이브 탐지를 하지 못하므로 비교는 하지 않는다
     wave = im.check_floor(_data["region"]["WAVE_POS"], _data["region"]["WAVE_POS2"], compare=False)
+    print(f'{datetime.datetime.now().strftime("%H:%M")} - ⚠️ 현재 웨이브: {wave}, 환생 감지; {_continue and "❇️ 환생" or "🔁 이어하기"}')
 
-    print(f'{datetime.datetime.now().strftime("%H:%M")} - ⚠️ 현재 웨이브: {wave}, 환생 감지; {_continue and "🔁 이어하기" or "❇️ 환생"}')
-
-    macro_stop.wait(1)
-    if _continue:
+    if not _continue:
         name = continue_seq[0].get("name", "Unnamed Sequence")
         run_sequence(macro_stop, _data["data"]["macros"][name], None, None, skip=True)
-        return False, wave
+        return False, 0
     
-    if rebirth:
-        name = rebirth[0].get("name", "Unnamed Sequence")
-        ignore = rebirth[0].get("ignore", None)
+    name = rebirth[0].get("name", "Unnamed Sequence")
+    ignore = rebirth[0].get("ignore", None)
 
-        rebirth.pop(0)
-        if not ignore_condition(name, ignore):
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
-            run_sequence(macro_stop, _data["data"]["macros"][name], None, None, skip=True)
-    return True, wave
+    if not ignore_condition(name, ignore):
+
+        print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
+
+        run_sequence(macro_stop, _data["data"]["macros"][name], None, None, skip=True)
+        return True, wave
+    return False, 0
 
 
 def ignore_condition(sequence_name: str, ignore: dict[str, Any]) -> bool:

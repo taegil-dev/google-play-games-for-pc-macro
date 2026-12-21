@@ -31,7 +31,7 @@ region = read_json_file(BASE_DIR / "macro_editor/ef2/region.json")
 
 
 capture_jpeg = sc.capture_jpeg(sc.find_game_child(), region=(0.09, 0.08, 0.91, 0.16))
-print(image_matcher.match(capture_jpeg, "start_menu", threshold=0.9))
+print(image_matcher.match(capture_jpeg, "continue", threshold=0.9))
 # print(im.check_gold(region.get("GOLD_POS")))
 
 with open("test.jpg", "wb") as f:
