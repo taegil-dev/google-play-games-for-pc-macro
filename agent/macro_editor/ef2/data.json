@@ -368,7 +368,7 @@
       {
         "type": "check",
         "name": "upgrade_auto_off",
-        "region": "UPGRADE_AUTO_POS",
+        "region": "HERO_UPGRADE_AUTO_POS",
         "data": {
           "type": "pos",
           "name": "영웅 자동 강화 버튼"
