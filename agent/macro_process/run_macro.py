@@ -85,8 +85,8 @@ def ignore_condition(sequence_name: str, ignore: dict[str, Any]) -> bool:
             print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} < 목표 웨이브 {value}')
             return True
         
-        elif (compare == 'higher' and floor > int(value)):
-            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} > 목표 웨이브 {value}')
+        elif (compare == 'higher' and floor >= int(value)):
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 웨이브 {floor} >= 목표 웨이브 {value}')
             return True
         
     elif type == 'gold':
@@ -96,15 +96,13 @@ def ignore_condition(sequence_name: str, ignore: dict[str, Any]) -> bool:
         
         gold_str = f"{gold_info['value']}{gold_info['unit']}"
         result = im.compare_gold(gold_str, value)
-        if(compare == 'lower'):
-            if not result:
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} < 목표 골드 {value}')
-                return True
+        if(compare == 'lower') and not result:
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} < 목표 골드 {value}')
+            return True
         
-        elif (compare == 'higher'):
-            if result:
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} > 목표 골드 {value}')
-                return True
+        elif (compare == 'higher') and result:
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} >= 목표 골드 {value}')
+            return True
         
     return False
 
@@ -174,6 +172,22 @@ def run_sequence(shutdown, sequences, rebirth, continue_seq, skip=False):
                 elif pos["type"] == "delay":
                     pos_data = pos["seconds"]
                     macro_stop.wait(pos_data)
+                elif pos["type"] == "check":
+                    pos_data = _data["pos"][pos["data"]["name"]]
+                    region = _data["region"][pos["region"]]
+                    region_name = pos["name"]
+
+                    result = im.check_region(image_matcher, region, region_name)
+
+                    if result:
+                        mc.click(
+                            macro_stop,
+                            pos_data[1],
+                            pos_data[2],
+                            show_marker=False
+                        )
+                    else:
+                        print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ 클릭 {pos["data"]["name"]} 무시; {pos["name"]} 미발견')
 
             # 중간에 멈출 시 다시 시작
             if restart:

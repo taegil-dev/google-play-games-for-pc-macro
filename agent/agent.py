@@ -277,9 +277,9 @@ def select_menu(multi_macro_names: list[str], macro_names: list[str]):
 
 
 def execute_on_local():
+    data = load_data()
     while not shutdown.is_set():
         if rm.state == "idle":
-            data = load_data()
             multi_macro_names = [name for name, _ in data["data"]['multi_macros'].items()]
             macro_names = [name for name, _ in data['data']['macros'].items()]
             
@@ -301,6 +301,8 @@ def execute_on_local():
                 kind, 
                 is_repeat, 
                 data)
+            
+            data = load_data()
 
         shutdown.wait(2)
 

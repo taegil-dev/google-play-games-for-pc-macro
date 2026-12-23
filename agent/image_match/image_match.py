@@ -1,7 +1,7 @@
 import logging
 import re
-import cv2
-import numpy as np
+import cv2 # type: ignore
+import numpy as np # type: ignore
 from image_match.number_ocr import OCRService
 from window_capture.screen_capture import capture_jpeg, find_game_child
 
@@ -38,7 +38,7 @@ def compare_gold(gold1: str, gold2: str) -> int:
         return num1["unit"] > num2["unit"]
 
     # 같은 단위일 경우 숫자 비교
-    return num1["value"] > num2["value"]
+    return num1["value"] >= num2["value"]
 
 
 def compare_time(current: tuple[int, int, int], goal: str) -> int:
@@ -202,6 +202,28 @@ def check_continue(image_matcher, CONTINUE_POS):
     match_result = image_matcher.match(jpeg, "continue", threshold=0.9)
 
     return match_result["matched"]
+
+
+def check_region(image_matcher, REGION_POS, template_name):
+    # 현재 게임 화면 캡처 (JPEG bytes 반환)
+    jpeg = capture_jpeg(find_game_child(), region=REGION_POS)
+
+    if template_name == "upgrade_auto_off" or template_name == "upgrade_auto_on":
+        # 이미지 특정 픽셀 색깔 비교
+        image = cv2.imdecode(
+            np.frombuffer(jpeg, dtype=np.uint8),
+            cv2.IMREAD_COLOR
+        )
+
+        x, y = 1, 1
+        b, _, r = image[y-1:y+2, x-1:x+2].mean(axis=(0, 1))
+
+        return r - b > 20 if template_name == "upgrade_auto_on" else r - b <= 20
+    else:
+        # 이미지 매칭
+        match_result = image_matcher.match(jpeg, template_name, threshold=0.7)
+
+        return match_result["matched"]
 
 
 class ImageMatcher:

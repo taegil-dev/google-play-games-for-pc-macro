@@ -344,8 +344,13 @@
         "name": "성 탭"
       },
       {
-        "type": "pos",
-        "name": "성 자동 강화 버튼"
+        "type": "check",
+        "name": "upgrade_auto_off",
+        "region": "UPGRADE_AUTO_POS",
+        "data": {
+          "type": "pos",
+          "name": "성 자동 강화 버튼"
+        }
       },
       {
         "type": "delay",
@@ -361,8 +366,13 @@
         "name": "영웅 탭"
       },
       {
-        "type": "pos",
-        "name": "영웅 자동 강화 버튼"
+        "type": "check",
+        "name": "upgrade_auto_off",
+        "region": "UPGRADE_AUTO_POS",
+        "data": {
+          "type": "pos",
+          "name": "영웅 자동 강화 버튼"
+        }
       },
       {
         "type": "delay",
@@ -395,6 +405,37 @@
       {
         "type": "pos",
         "name": "다섯번째 펫 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 저장 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 업글 프리셋 시퀀스": [
+      {
+        "type": "pos",
+        "name": "성 탭"
+      },
+      {
+        "type": "pos",
+        "name": "프리셋 변경 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "일곱번째 펫 버튼"
       },
       {
         "type": "pos",
@@ -461,6 +502,46 @@
       {
         "type": "pos",
         "name": "프리셋 변경 취소 버튼"
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 자동 업글 버튼 켜기 시퀀스": [
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "check",
+        "name": "upgrade_auto_off",
+        "region": "UPGRADE_AUTO_POS",
+        "data": {
+          "type": "pos",
+          "name": "퀘스트 자동 강화 버튼"
+        }
+      },
+      {
+        "type": "delay",
+        "name": "딜레이",
+        "seconds": 1
+      }
+    ],
+    "퀘스트 자동 업글 버튼 끄기 시퀀스": [
+      {
+        "type": "pos",
+        "name": "퀘스트 탭"
+      },
+      {
+        "type": "check",
+        "name": "upgrade_auto_on",
+        "region": "UPGRADE_AUTO_POS",
+        "data": {
+          "type": "pos",
+          "name": "퀘스트 자동 강화 버튼"
+        }
       },
       {
         "type": "delay",
@@ -568,7 +649,7 @@
       },
       {
         "type": "pos",
-        "name": "두번째 유물 버튼"
+        "name": "첫번째 유물 버튼"
       },
       {
         "type": "pos",
@@ -602,6 +683,10 @@
       {
         "type": "pos",
         "name": "두번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
       },
       {
         "type": "pos",
@@ -652,99 +737,7 @@
         "seconds": 1
       }
     ],
-    "퀘스트 스와이프 시퀀스": [
-      {
-        "type": "pos",
-        "name": "퀘스트 탭"
-      },
-      {
-        "type": "swipe",
-        "name": "스와이프"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      },
-      {
-        "type": "swipe",
-        "name": "스와이프"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      },
-      {
-        "type": "swipe",
-        "name": "스와이프"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
-    ],
-    "29 퀘스트 오픈 및 레벨업 시퀀스": [
-      {
-        "type": "pos",
-        "name": "퀘스트 탭"
-      },
-      {
-        "type": "pos",
-        "name": "29 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "29 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "29 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "29 퀘스트 레벨업 맥스 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
-    ],
-    "30 퀘스트 오픈 및 레벨업 시퀀스": [
-      {
-        "type": "pos",
-        "name": "퀘스트 탭"
-      },
-      {
-        "type": "pos",
-        "name": "30 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "30 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "30 퀘스트 오픈 및 강화 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "30 퀘스트 레벨업 맥스 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
-    ],
-    "8000 영웅 프리셋 변경 시퀀스": [
+    "3딜러 프리셋 변경 시퀀스": [
       {
         "type": "pos",
         "name": "성 탭"
@@ -755,7 +748,7 @@
       },
       {
         "type": "pos",
-        "name": "두번째 영웅 버튼"
+        "name": "세번째 영웅 버튼"
       },
       {
         "type": "pos",
@@ -783,7 +776,7 @@
         "seconds": 1
       }
     ],
-    "9700 영웅 프리셋 변경 시퀀스": [
+    "2딜러 프리셋 변경 시퀀스": [
       {
         "type": "pos",
         "name": "성 탭"
@@ -822,7 +815,7 @@
         "seconds": 1
       }
     ],
-    "10000 영웅 프리셋 변경 시퀀스": [
+    "1딜러 프리셋 변경 시퀀스": [
       {
         "type": "pos",
         "name": "성 탭"
@@ -972,7 +965,7 @@
         "name": "영웅 및 성 강화 시퀀스"
       }
     ],
-    "퀘스트 30 오픈": [
+    "퀘스트 오픈": [
       {
         "type": "sequence",
         "name": "퀘스트 오픈 프리셋 시퀀스"
@@ -986,7 +979,21 @@
         "name": "등반 프리셋 시퀀스"
       }
     ],
-    "퀘스트 30 레벨업": [
+    "퀘스트 업글 오픈": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 오픈 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "딜레이 5초 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 시퀀스"
+      }
+    ],
+    "퀘스트 레벨업": [
       {
         "type": "sequence",
         "name": "퀘스트 확장 프리셋 시퀀스"
@@ -1000,21 +1007,35 @@
         "name": "퀘스트 골드 잠금 시퀀스"
       }
     ],
-    "웨이브 8000": [
+    "퀘스트 골드 잠금": [
       {
         "type": "sequence",
-        "name": "병사 레벨업 감소 프리셋 시퀀스"
-      },
-      {
-        "type": "sequence",
-        "name": "8000 영웅 프리셋 변경 시퀀스"
-      },
-      {
-        "type": "sequence",
-        "name": "등반 프리셋 시퀀스"
+        "name": "퀘스트 골드 잠금 시퀀스"
       }
     ],
-    "웨이브 9700": [
+    "퀘스트 자동 업글 버튼 켜기": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 자동 업글 버튼 켜기 시퀀스"
+      }
+    ],
+    "퀘스트 자동 업글 버튼 끄기": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 자동 업글 버튼 끄기 시퀀스"
+      }
+    ],
+    "퀘스트 업글 중단": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 자동 업글 버튼 끄기 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "퀘스트 골드 잠금 시퀀스"
+      }
+    ],
+    "3딜러 스위칭": [
       {
         "type": "sequence",
         "name": "병사 레벨업 감소 프리셋 시퀀스"
@@ -1032,14 +1053,32 @@
         "name": "병사 레벨 증가 프리셋 시퀀스"
       }
     ],
-    "웨이브 10000": [
+    "2딜러 스위칭": [
       {
         "type": "sequence",
         "name": "병사 레벨업 감소 프리셋 시퀀스"
       },
       {
         "type": "sequence",
-        "name": "10000 영웅 프리셋 변경 시퀀스"
+        "name": "2딜러 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "병사 레벨 증가 프리셋 시퀀스"
+      }
+    ],
+    "1딜러 스위칭": [
+      {
+        "type": "sequence",
+        "name": "병사 레벨업 감소 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "1딜러 프리셋 변경 시퀀스"
       }
     ],
     "테스트": [
@@ -1066,12 +1105,17 @@
       "time": [
         {
           "type": "macro",
+          "name": "퀘스트 자동 업글 버튼 켜기",
+          "goal": "00:00"
+        },
+        {
+          "type": "macro",
           "name": "등반 영웅 프리셋",
           "goal": "00:00",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 9000
+            "value": 10000
           }
         },
         {
@@ -1086,7 +1130,7 @@
           "ignore": {
             "type": "gold",
             "compare": "higher",
-            "value": "50ao"
+            "value": "1av"
           }
         },
         {
@@ -1108,145 +1152,70 @@
       "gold": [
         {
           "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "1an",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 8000
-          }
-        },
-        {
-          "type": "macro",
-          "name": "퀘스트 30 레벨업",
+          "name": "퀘스트 레벨업",
           "goal": "100au",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 9000
-          }
-        },
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "10av"
-        }
-      ],
-      "wave": [
-        {
-          "type": "macro",
-          "name": "웨이브 9700",
-          "goal": "10000",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": "10300"
-          }
-        },
-        {
-          "type": "macro",
-          "name": "웨이브 10000",
-          "goal": "10300"
-        }
-      ]
-    },
-    "자동 두배 환생": {
-      "rebirth": [
-        {
-          "type": "macro",
-          "name": "두배 환생"
-        }
-      ],
-      "continue": [
-        {
-          "type": "macro",
-          "name": "이어하기"
-        }
-      ],
-      "time": [
-        {
-          "type": "macro",
-          "name": "등반 영웅 프리셋",
-          "goal": "00:00",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 9000
-          }
-        },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "00:00"
-        },
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "00:40",
           "ignore": {
             "type": "gold",
             "compare": "higher",
-            "value": "50ao"
-          }
-        },
-        {
-          "type": "macro",
-          "name": "비서",
-          "goal": "01:00"
-        },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "15:00"
-        },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "30:00"
-        }
-      ],
-      "gold": [
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "1an",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 8000
-          }
-        },
-        {
-          "type": "macro",
-          "name": "퀘스트 30 레벨업",
-          "goal": "100au",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 9000
+            "value": "1aw"
           }
         },
         {
           "type": "macro",
           "name": "영웅 및 성 강화",
-          "goal": "10av"
+          "goal": "1av"
+        },
+        {
+          "type": "macro",
+          "name": "퀘스트 업글 오픈",
+          "goal": "1.17aw",
+          "ignore": {
+            "type": "gold",
+            "compare": "higher",
+            "value": "1ax"
+          }
+        },
+        {
+          "type": "macro",
+          "name": "영웅 및 성 강화",
+          "goal": "1az"
         }
       ],
       "wave": [
         {
           "type": "macro",
-          "name": "웨이브 9700",
-          "goal": "10000",
+          "name": "퀘스트 업글 중단",
+          "goal": 9500,
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": "10300"
+            "value": 10000
           }
         },
         {
           "type": "macro",
-          "name": "웨이브 10000",
-          "goal": "10300"
+          "name": "3딜러 스위칭",
+          "goal": "10000",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 10400
+          }
+        },
+        {
+          "type": "macro",
+          "name": "2딜러 스위칭",
+          "goal": "10400",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 10600
+          }
+        },
+        {
+          "type": "macro",
+          "name": "1딜러 스위칭",
+          "goal": 10600
         }
       ]
     },

@@ -2,6 +2,8 @@ import sys
 import threading
 from time import sleep
 from pathlib import Path
+import cv2 # type: ignore
+import numpy as np # type: ignore
 
 import json
 
@@ -28,10 +30,25 @@ image_matcher.load_template("start_menu", templates_dir / "start_menu.jpg")
 
 region = read_json_file(BASE_DIR / "macro_editor/ef2/region.json")
 
+0.0422, 0.62, 0.059, 0.625
 
+capture_jpeg = sc.capture_jpeg(sc.find_game_child(), region=(0.18, 0.588, 0.1968, 0.593))
 
-capture_jpeg = sc.capture_jpeg(sc.find_game_child(), region=(0.09, 0.08, 0.91, 0.16))
-print(image_matcher.match(capture_jpeg, "continue", threshold=0.9))
+image = cv2.imdecode(
+    np.frombuffer(capture_jpeg, dtype=np.uint8),
+    cv2.IMREAD_COLOR
+)
+
+x, y = 1, 1
+b, g, r = image[y-1:y+2, x-1:x+2].mean(axis=(0, 1))
+
+print(f"Blue: {b}, Green: {g}, Red: {r}")
+print(r-b > 20)
+
+# print(image_matcher.match(capture_jpeg, "upgrade_auto_on", threshold=0.9))
+# print(image_matcher.match(capture_jpeg, "upgrade_auto_off", threshold=0.9))
+# print(image_matcher.match(capture_jpeg, "quest_upgrade_auto_on", threshold=0.9))
+# print(image_matcher.match(capture_jpeg, "quest_upgrade_auto_off", threshold=0.9))
 # print(im.check_gold(region.get("GOLD_POS")))
 
 with open("test.jpg", "wb") as f:

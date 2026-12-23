@@ -99,6 +99,7 @@ class Editor(QMainWindow):
             name: QIcon(f"{str(BASE_DIR)}/assets/{name}.png")
             for name in [
                 "pos",
+                "check",
                 "swipe",
                 "delay",
                 "sequence",
@@ -170,13 +171,14 @@ class Editor(QMainWindow):
         self.refresh_actions()
 
 
-    def add_tree_item(self, parent, type, name, pos=[]):
+    def add_tree_item(self, parent, type, name, data=None, pos=[]):
         item = QTreeWidgetItem(parent, [])
         self.create_tree_item(item, type, name)
 
         item.setData(0, Qt.ItemDataRole.UserRole, {
             "type": type,
             "name": name,
+            "data": data,
             "pos": pos,
         })
 
@@ -198,6 +200,7 @@ class Editor(QMainWindow):
                 item,
                 child["type"],
                 child["name"],
+                data=child.get("data"),
                 pos=pos + [{"type": type, "name": name}],
             ) 
 
@@ -538,7 +541,6 @@ class Editor(QMainWindow):
         inner_widget = QWidget()
         inner_layout = QHBoxLayout(inner_widget)
         inner_layout.setContentsMargins(4, 2, 4, 2)
-        # inner_layout.setSpacing(6)
         inner_layout.addStretch(1)
 
         if self.macro["header"]["conditions"][condition]["type"] != "condition":
@@ -690,7 +692,7 @@ class Editor(QMainWindow):
         self.mark()
         
 
-    def create_step_tree_item(self, item, type, name):
+    def create_step_tree_item(self, item, type, name, data):
         widget = QWidget()
         widget.setAutoFillBackground(False)
         widget.setStyleSheet("background-color: transparent;")
@@ -707,12 +709,25 @@ class Editor(QMainWindow):
         layout.addWidget(icon)
 
         # 이름
-        label = QLabel(name)
+        label = QLabel(name) if type != "check" else QLabel(f"조건: {name} = TRUE 일시")
         font = label.font()
         font.setPointSize(16)
         label.setFont(font)
         label.setStyleSheet("font-weight: bold;")
         layout.addWidget(label)
+
+        if type == "check":
+            icon = QLabel()
+            icon.setPixmap(self.icons[data["type"]].pixmap(30, 30))
+            icon.setFixedSize(30, 30)
+            layout.addWidget(icon)
+
+            label = QLabel(data["name"])
+            font = label.font()
+            font.setPointSize(16)
+            label.setFont(font)
+            label.setStyleSheet("font-weight: bold;")
+            layout.addWidget(label)
 
         item.setSizeHint(0, QSize(0, 50))
         self.steps.setItemWidget(item, 0, widget)
@@ -740,10 +755,11 @@ class Editor(QMainWindow):
         self.refresh_steps_recursive(self.steps, type, name, macros, data["pos"])
 
 
-    def refresh_steps_recursive(self, parent, type, name, data, pos, inner=None):
+    def refresh_steps_recursive(self, parent, type, name, data, pos, inner=None, depth=0):
         item = QTreeWidgetItem(parent, [])
-        self.create_step_tree_item(item, rename_type(type, reverse=True), name)
-        item.setExpanded(True)
+        self.create_step_tree_item(item, rename_type(type, reverse=True), name, data)
+        if depth < 2:
+            item.setExpanded(True)
 
         if inner:
             item.setData(0, Qt.ItemDataRole.UserRole, {
@@ -751,7 +767,9 @@ class Editor(QMainWindow):
             })
             self.add_inner_step(item, inner["name"], inner["data"])
         else:
-            item.setData(0, Qt.ItemDataRole.UserRole, {"type": rename_type(type, reverse=True), "name": name, "pos": pos})
+            item.setData(0, Qt.ItemDataRole.UserRole, {
+                "type": rename_type(type, reverse=True), "name": name, "pos": pos
+            })
 
         if type == "multi_macros":
             for step in data:
@@ -760,7 +778,8 @@ class Editor(QMainWindow):
                     "conditions", 
                     step, 
                     data[step], 
-                    pos + [{"type": type, "name": name}], 
+                    pos + [{"type": type, "name": name}],
+                    depth=depth + 1
                 )
 
         elif type == "conditions":
@@ -771,7 +790,8 @@ class Editor(QMainWindow):
                     step['name'], 
                     self.macro["macros"][step['name']], 
                     pos + [{"type": "condition", "name": name}], 
-                    inner = {"name": name, "data": step, "index": idx}
+                    inner = {"name": name, "data": step, "index": idx},
+                    depth=depth + 1
                 )
 
         elif type == "macros":
@@ -782,15 +802,24 @@ class Editor(QMainWindow):
                     step['name'], 
                     self.macro["sequences"][step['name']],
                     pos + [{"type": type, "name": name}],
+                    depth=depth + 1
                 )
         elif type == "sequences":
             for step in data:
+                if step['type'] == "delay":
+                    data = ["delay", step.get('seconds', '')]
+                elif step['type'] == "pos" or step['type'] == "swipe":
+                    data = self.pos[step['name']]
+                elif step['type'] == "check":
+                    data = step['data']
+
                 self.refresh_steps_recursive(
                     item,
                     step['type'], 
                     step['name'], 
-                    self.pos[step['name']] if step['type'] != "delay" else ["delay", step.get('seconds', '')],
+                    data,
                     pos + [{"type": type, "name": name}],
+                    depth=depth + 1
                 )
 
 
