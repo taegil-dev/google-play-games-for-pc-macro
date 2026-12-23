@@ -45,7 +45,7 @@ python -m venv .venv
 ``` bat
 cd agent
 .\.venv\Scripts\python.exe -m PyInstaller --clean --onefile --console --name agent --icon "favicon.ico" --collect-all rapidocr --add-data "templates;templates" --distpath "." agent.py
-pyinstaller --clean --onefile --console --name updater --distpath "." ./updater/updater.py
+.\.venv\Scripts\python.exe -m PyInstaller --clean --onefile --console --name updater --distpath "." ./updater/updater.py
 
 ```
 
