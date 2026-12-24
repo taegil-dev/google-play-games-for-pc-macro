@@ -1042,7 +1042,7 @@
       },
       {
         "type": "sequence",
-        "name": "9700 영웅 프리셋 변경 시퀀스"
+        "name": "3딜러 프리셋 변경 시퀀스"
       },
       {
         "type": "sequence",
@@ -1199,7 +1199,7 @@
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 10400
+            "value": 10300
           }
         },
         {
