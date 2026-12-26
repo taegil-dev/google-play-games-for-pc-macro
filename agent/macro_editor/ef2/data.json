@@ -390,45 +390,19 @@
       }
     ],
     "등반 프리셋 시퀀스": [
-      {
-        "type": "pos",
-        "name": "성 탭"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 버튼"
-      },
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
         "name": "두번째 유물 버튼"
       },
       {
         "type": "pos",
-        "name": "다섯번째 펫 버튼"
+        "name": "세번째 펫 버튼"
       },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 저장 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 취소 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "퀘스트 업글 프리셋 시퀀스": [
-      {
-        "type": "pos",
-        "name": "성 탭"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 버튼"
-      },
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
         "name": "두번째 유물 버튼"
@@ -437,56 +411,18 @@
         "type": "pos",
         "name": "일곱번째 펫 버튼"
       },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 저장 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 취소 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "퀘스트 확장 프리셋 시퀀스": [
-      {
-        "type": "pos",
-        "name": "성 탭"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 버튼"
-      },
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
         "name": "두번째 펫 버튼"
       },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 저장 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 취소 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "퀘스트 오픈 프리셋 시퀀스": [
-      {
-        "type": "pos",
-        "name": "성 탭"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 버튼"
-      },
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
         "name": "네번째 유물 버튼"
@@ -495,19 +431,7 @@
         "type": "pos",
         "name": "첫번째 펫 버튼"
       },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 저장 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "프리셋 변경 취소 버튼"
-      },
-      {
-        "type": "delay",
-        "name": "딜레이",
-        "seconds": 1
-      }
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "퀘스트 자동 업글 버튼 켜기 시퀀스": [
       {
@@ -561,7 +485,7 @@
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
-        "name": "네번째 펫 버튼"
+        "name": "다섯번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -589,7 +513,7 @@
       },
       {
         "type": "pos",
-        "name": "다섯번째 펫 버튼"
+        "name": "세번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5},
       {"type": "pos", "name": "퀘스트 탭"}, {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
@@ -615,7 +539,7 @@
       },
       {
         "type": "pos",
-        "name": "다섯번째 펫 버튼"
+        "name": "세번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -652,7 +576,7 @@
       },
       {
         "type": "pos",
-        "name": "네번째 펫 버튼"
+        "name": "다섯번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -867,7 +791,7 @@
       "rebirth": [
         {
           "type": "macro",
-          "name": "환생"
+          "name": "두배 환생"
         }
       ],
       "continue": [
@@ -969,11 +893,11 @@
         {
           "type": "macro",
           "name": "퀘스트 업글 중단",
-          "goal": 9500,
+          "goal": 10000,
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 10000
+            "value": 11000
           }
         },
         {
@@ -989,17 +913,17 @@
         {
           "type": "macro",
           "name": "2딜러 스위칭",
-          "goal": "10600",
+          "goal": "11000",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11000
+            "value": 11200
           }
         },
         {
           "type": "macro",
           "name": "1딜러 스위칭",
-          "goal": 11000
+          "goal": 11250
         }
       ]
     },
