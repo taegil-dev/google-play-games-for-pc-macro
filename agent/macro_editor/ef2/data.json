@@ -389,7 +389,7 @@
         "seconds": 1
       }
     ],
-    "등반 프리셋 시퀀스": [
+    "골드 프리셋 시퀀스": [
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
@@ -401,6 +401,18 @@
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
+    "속도 프리셋 시퀀스": [
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
+      {
+        "type": "pos",
+        "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "다섯번째 펫 버튼"
+      },
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
+    ],
     "퀘스트 업글 프리셋 시퀀스": [
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
@@ -409,7 +421,7 @@
       },
       {
         "type": "pos",
-        "name": "일곱번째 펫 버튼"
+        "name": "여덟번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -485,7 +497,11 @@
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
-        "name": "다섯번째 펫 버튼"
+        "name": "세번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "여섯번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -497,25 +513,11 @@
       },
       {
         "type": "pos",
-        "name": "여섯번째 펫 버튼"
+        "name": "일곱번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
-    "퀘스트 골드 잠금 시퀀스": [
-      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
-      {
-        "type": "pos",
-        "name": "첫번째 영웅 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "첫번째 유물 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "세번째 펫 버튼"
-      },
-      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5},
+    "등반 프리셋 변경 시퀀스": [
       {"type": "pos", "name": "퀘스트 탭"}, {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
@@ -525,9 +527,13 @@
         "type": "pos",
         "name": "두번째 유물 버튼"
       },
+      {
+        "type": "pos",
+        "name": "다섯번째 펫 버튼"
+      },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
-    "등반 영웅 프리셋 시퀀스": [
+    "초반 프리셋 변경 시퀀스": [
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
       {
         "type": "pos",
@@ -536,6 +542,22 @@
       {
         "type": "pos",
         "name": "두번째 유물 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "세번째 펫 버튼"
+      },
+      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
+    ],
+    "잠금 프리셋 변경 시퀀스": [
+      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
+      {
+        "type": "pos",
+        "name": "첫번째 영웅 버튼"
+      },
+      {
+        "type": "pos",
+        "name": "첫번째 유물 버튼"
       },
       {
         "type": "pos",
@@ -550,7 +572,9 @@
         "name": "세번째 영웅 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"},
-      {"type": "pos", "name": "영웅 탭"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
+
+      {"type": "pos", "name": "영웅 탭"}, 
+      {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "2딜러 프리셋 변경 시퀀스": [
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
@@ -559,7 +583,9 @@
         "name": "네번째 영웅 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"},
-      {"type": "pos", "name": "영웅 탭"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
+
+      {"type": "pos", "name": "영웅 탭"}, 
+      {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
     "1딜러 프리셋 변경 시퀀스": [
       {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
@@ -568,17 +594,9 @@
         "name": "다섯번째 영웅 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"},
-      {"type": "pos", "name": "영웅 탭"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"},
-      {"type": "pos", "name": "성 탭"}, {"type": "pos", "name": "프리셋 변경 버튼"},
-      {
-        "type": "pos",
-        "name": "세번째 유물 버튼"
-      },
-      {
-        "type": "pos",
-        "name": "다섯번째 펫 버튼"
-      },
-      {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
+
+      {"type": "pos", "name": "영웅 탭"}, 
+      {"type": "pos", "name": "영웅 자동 강화 버튼"}, {"type": "pos", "name": "영웅 자동 강화 버튼"}
     ],
     "테스트 시퀀스": [
       {
@@ -655,10 +673,10 @@
         "name": "비서 시퀀스"
       }
     ],
-    "등반 영웅 프리셋": [
+    "초반 프리셋 변경": [
       {
         "type": "sequence",
-        "name": "등반 영웅 프리셋 시퀀스"
+        "name": "초반 프리셋 변경 시퀀스"
       }
     ],
     "영웅 및 성 강화": [
@@ -678,7 +696,7 @@
       },
       {
         "type": "sequence",
-        "name": "등반 프리셋 시퀀스"
+        "name": "골드 프리셋 시퀀스"
       }
     ],
     "퀘스트 업글 오픈": [
@@ -706,13 +724,47 @@
       },
       {
         "type": "sequence",
-        "name": "퀘스트 골드 잠금 시퀀스"
+        "name": "잠금 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 변경 시퀀스"
       }
     ],
     "퀘스트 골드 잠금": [
       {
         "type": "sequence",
-        "name": "퀘스트 골드 잠금 시퀀스"
+        "name": "잠금 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 변경 시퀀스"
+      }
+    ],
+    "퀘스트 업글 및 잠금": [
+      {
+        "type": "sequence",
+        "name": "퀘스트 업글 프리셋 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "퀘스트 자동 업글 버튼 켜기 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "딜레이 10초 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "퀘스트 자동 업글 버튼 끄기 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "잠금 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 변경 시퀀스"
       }
     ],
     "퀘스트 자동 업글 버튼 켜기": [
@@ -734,7 +786,11 @@
       },
       {
         "type": "sequence",
-        "name": "퀘스트 골드 잠금 시퀀스"
+        "name": "잠금 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "등반 프리셋 변경 시퀀스"
       }
     ],
     "3딜러 스위칭": [
@@ -748,7 +804,7 @@
       },
       {
         "type": "sequence",
-        "name": "등반 프리셋 시퀀스"
+        "name": "속도 프리셋 시퀀스"
       }
     ],
     "2딜러 스위칭": [
@@ -759,10 +815,6 @@
       {
         "type": "sequence",
         "name": "2딜러 프리셋 변경 시퀀스"
-      },
-      {
-        "type": "sequence",
-        "name": "등반 프리셋 시퀀스"
       },
       {
         "type": "sequence",
@@ -777,6 +829,10 @@
       {
         "type": "sequence",
         "name": "1딜러 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "병사 레벨 증가 프리셋 시퀀스"
       }
     ],
     "테스트": [
@@ -801,61 +857,102 @@
         }
       ],
       "time": [
-        {
-          "type": "macro",
-          "name": "퀘스트 자동 업글 버튼 켜기",
-          "goal": "00:00"
-        },
-        {
-          "type": "macro",
-          "name": "등반 영웅 프리셋",
-          "goal": "00:00",
+        {"type": "macro", "name": "퀘스트 자동 업글 버튼 켜기", "goal": "00:00"},
+        {"type": "macro", "name": "초반 프리셋 변경", "goal": "00:00",
           "ignore": {
             "type": "wave",
             "compare": "higher",
             "value": 10000
           }
         },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "00:00"
-        },
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "00:40",
+        {"type": "macro", "name": "영입", "goal": "00:00"},
+        {"type": "macro", "name": "영웅 및 성 강화", "goal": "00:40",
           "ignore": {
             "type": "gold",
             "compare": "higher",
             "value": "1av"
           }
         },
-        {
-          "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "00:40",
+        {"type": "macro", "name": "영웅 및 성 강화", "goal": "00:40",
           "ignore": {
             "type": "gold",
             "compare": "higher",
             "value": "1av"
           }
         },
-        {
-          "type": "macro",
-          "name": "비서",
-          "goal": "01:00"
+        {"type": "macro", "name": "비서", "goal": "01:00"},
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "08:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "09:00"
+          }
         },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "15:00"
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "10:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "11:00"
+          }
         },
-        {
-          "type": "macro",
-          "name": "영입",
-          "goal": "30:00"
-        }
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "12:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "13:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "14:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "15:00"
+          }
+        },
+        {"type": "macro", "name": "영입", "goal": "15:00"},
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "16:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "17:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "18:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "19:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "20:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "9700"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "22:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "9700"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "24:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "9700"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "26:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "9700"
+          }
+        },
+        {"type": "macro", "name": "영입", "goal": "30:00"}
       ],
       "gold": [
         {
@@ -871,7 +968,12 @@
         {
           "type": "macro",
           "name": "영웅 및 성 강화",
-          "goal": "1av"
+          "goal": "1av",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "8000"
+          }
         },
         {
           "type": "macro",
@@ -892,6 +994,16 @@
       "wave": [
         {
           "type": "macro",
+          "name": "3딜러 스위칭",
+          "goal": "9700",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 11000
+          }
+        },
+        {
+          "type": "macro",
           "name": "퀘스트 업글 중단",
           "goal": 10000,
           "ignore": {
@@ -902,28 +1014,18 @@
         },
         {
           "type": "macro",
-          "name": "3딜러 스위칭",
-          "goal": "9700",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 10600
-          }
-        },
-        {
-          "type": "macro",
           "name": "2딜러 스위칭",
-          "goal": "11000",
+          "goal": "10950",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11200
+            "value": 11500
           }
         },
         {
           "type": "macro",
           "name": "1딜러 스위칭",
-          "goal": 11250
+          "goal": 11501
         }
       ]
     },

@@ -41,7 +41,7 @@ def compare_gold(gold1: str, gold2: str) -> int:
     return num1["value"] >= num2["value"]
 
 
-def compare_time(current: tuple[int, int, int], goal: str) -> int:
+def compare_time(current: tuple[int, int, int], goal: str):
     try:
         target = goal.split(':')
         target_seconds, target_minutes, target_hours = int(target.pop()), int(target.pop()), (target and int(target.pop()) or 0)

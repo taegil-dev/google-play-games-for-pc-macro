@@ -60,9 +60,6 @@ def rebirth_sequence(rebirth, continue_seq):
     ignore = rebirth[0].get("ignore", None)
 
     if not ignore_condition(name, ignore):
-
-        print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
-
         run_sequence(macro_stop, _data["data"]["macros"][name], None, None, skip=True)
         return True, wave
     return False, 0
@@ -102,6 +99,18 @@ def ignore_condition(sequence_name: str, ignore: dict[str, Any]) -> bool:
         
         elif (compare == 'higher') and result:
             print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 골드 {gold_str} >= 목표 골드 {value}')
+            return True
+        
+    elif type == 'time':
+        current_time = im.check_time(_data["region"]["TIMER_POS"])
+        time_str = f"{current_time[2] < 10 and '0' or ''}{current_time[2]}:{current_time[1] < 10 and '0' or ''}{current_time[1]}:{current_time[0] < 10 and '0' or ''}{current_time[0]}"
+        result = im.compare_time(current_time, value)
+        if(compare == 'lower') and not result:
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 시간 {time_str} < 목표 시간 {value}')
+            return True
+        
+        elif (compare == 'higher') and result:
+            print(f'{datetime.datetime.now().strftime("%H:%M")} - ❌ {sequence_name} 무시; 현재 시간 {time_str} >= 목표 시간 {value}')
             return True
         
     return False
@@ -295,7 +304,7 @@ def run_macro(shutdown, macro):
                     condition_wave.pop(0)
                     if not ignore_condition(name, ignore):
                         print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 웨이브 {floor} : 목표 웨이브 {goal}')
-                        print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
+                        print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                         is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
 
         # 골드 조건 체크
@@ -325,7 +334,7 @@ def run_macro(shutdown, macro):
                 condition_gold.pop(0)
                 if not ignore_condition(name, ignore):
                     print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 골드 {gold_str} : 목표 골드 {goal}')
-                    print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
+                    print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                     is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
 
         # 시간 조건 체크
@@ -342,8 +351,9 @@ def run_macro(shutdown, macro):
                 # 실행한 시퀀스 제거
                 condition_time.pop(0)
                 if not ignore_condition(name, ignore):
-                    print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 시간 {current_time[2] < 10 and "0" or ""}{current_time[2]}:{current_time[1] < 10 and "0" or ""}{current_time[1]}:{current_time[0] < 10 and "0" or ""}{current_time[0]} : 목표 시간 {goal}')
-                    print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
+                    time_str = f"{current_time[2] < 10 and '0' or ''}{current_time[2]}:{current_time[1] < 10 and '0' or ''}{current_time[1]}:{current_time[0] < 10 and '0' or ''}{current_time[0]}"
+                    print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 시간 {time_str} : 목표 시간 {goal}')
+                    print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                     is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
 
         # 특수 목적용 매크로
@@ -353,7 +363,7 @@ def run_macro(shutdown, macro):
         #         "양궁": { "func": atm.auto_shoot_fast, "args": [image_matcher, macro_stop] }
         #     }
             
-        #     print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {sequence["name"]} 실행')
+        #     print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {sequence["name"]} 실행')
 
         #     # 시퀀스 이름으로 함수를 찾아서 실행
         #     if sequence['name'] in data:
@@ -369,7 +379,7 @@ def run_macro(shutdown, macro):
             # 실행한 시퀀스 제거
             condition_empty.pop(0)
             if not ignore_condition(name, ignore):
-                print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ 시퀀스 {name} 실행')
+                print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                 is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
 
     return wave, is_rebirth
