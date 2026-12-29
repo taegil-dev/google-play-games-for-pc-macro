@@ -818,7 +818,7 @@
       },
       {
         "type": "sequence",
-        "name": "병사 레벨 증가 프리셋 시퀀스"
+        "name": "속도 프리셋 시퀀스"
       }
     ],
     "1딜러 스위칭": [
@@ -881,6 +881,20 @@
           }
         },
         {"type": "macro", "name": "비서", "goal": "01:00"},
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "04:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "05:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "06:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "07:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "08:00",
           "ignore": {
             "type": "time",
@@ -978,7 +992,7 @@
         {
           "type": "macro",
           "name": "퀘스트 업글 오픈",
-          "goal": "1.17aw",
+          "goal": "90av",
           "ignore": {
             "type": "gold",
             "compare": "higher",
@@ -994,38 +1008,38 @@
       "wave": [
         {
           "type": "macro",
-          "name": "3딜러 스위칭",
-          "goal": "9700",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 11000
-          }
-        },
-        {
-          "type": "macro",
           "name": "퀘스트 업글 중단",
           "goal": 10000,
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11000
+            "value": 11150
+          }
+        },
+        {
+          "type": "macro",
+          "name": "3딜러 스위칭",
+          "goal": "10000",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": 11150
           }
         },
         {
           "type": "macro",
           "name": "2딜러 스위칭",
-          "goal": "10950",
+          "goal": "11150",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11500
+            "value": 11700
           }
         },
         {
           "type": "macro",
           "name": "1딜러 스위칭",
-          "goal": 11501
+          "goal": 11700
         }
       ]
     },
