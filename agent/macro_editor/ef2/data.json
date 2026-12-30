@@ -501,7 +501,7 @@
       },
       {
         "type": "pos",
-        "name": "여섯번째 펫 버튼"
+        "name": "네번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -960,6 +960,13 @@
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "26:00",
+          "ignore": {
+            "type": "wave",
+            "compare": "higher",
+            "value": "9700"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "28:00",
           "ignore": {
             "type": "wave",
             "compare": "higher",
