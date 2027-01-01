@@ -501,7 +501,7 @@
       },
       {
         "type": "pos",
-        "name": "네번째 펫 버튼"
+        "name": "여섯번째 펫 버튼"
       },
       {"type": "pos", "name": "프리셋 변경 저장 버튼"}, {"type": "pos", "name": "프리셋 변경 취소 버튼"}, {"type": "delay", "name": "딜레이", "seconds": 0.5}
     ],
@@ -752,7 +752,7 @@
       },
       {
         "type": "sequence",
-        "name": "딜레이 10초 시퀀스"
+        "name": "딜레이 5초 시퀀스"
       },
       {
         "type": "sequence",
@@ -790,7 +790,11 @@
       },
       {
         "type": "sequence",
-        "name": "등반 프리셋 변경 시퀀스"
+        "name": "3딜러 프리셋 변경 시퀀스"
+      },
+      {
+        "type": "sequence",
+        "name": "속도 프리셋 시퀀스"
       }
     ],
     "3딜러 스위칭": [
@@ -888,11 +892,25 @@
             "value": "05:00"
           }
         },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "05:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "06:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "06:00",
           "ignore": {
             "type": "time",
             "compare": "higher",
             "value": "07:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "07:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "08:00"
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "08:00",
@@ -902,11 +920,25 @@
             "value": "09:00"
           }
         },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "09:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "10:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "10:00",
           "ignore": {
             "type": "time",
             "compare": "higher",
             "value": "11:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "11:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "12:00"
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "12:00",
@@ -916,11 +948,25 @@
             "value": "13:00"
           }
         },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "13:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "14:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "14:00",
           "ignore": {
             "type": "time",
             "compare": "higher",
             "value": "15:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "15:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "16:00"
           }
         },
         {"type": "macro", "name": "영입", "goal": "15:00"},
@@ -931,6 +977,13 @@
             "value": "17:00"
           }
         },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "17:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "18:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "18:00",
           "ignore": {
             "type": "time",
@@ -938,39 +991,67 @@
             "value": "19:00"
           }
         },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "19:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "20:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "20:00",
           "ignore": {
-            "type": "wave",
+            "type": "time",
             "compare": "higher",
-            "value": "9700"
+            "value": "21:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "21:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "22:00"
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "22:00",
           "ignore": {
-            "type": "wave",
+            "type": "time",
             "compare": "higher",
-            "value": "9700"
+            "value": "23:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "23:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "24:00"
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "24:00",
           "ignore": {
-            "type": "wave",
+            "type": "time",
             "compare": "higher",
-            "value": "9700"
+            "value": "25:00"
+          }
+        },
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "25:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "26:00"
           }
         },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "26:00",
           "ignore": {
-            "type": "wave",
+            "type": "time",
             "compare": "higher",
-            "value": "9700"
+            "value": "27:00"
           }
         },
-        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "28:00",
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "27:00",
           "ignore": {
-            "type": "wave",
+            "type": "time",
             "compare": "higher",
-            "value": "9700"
+            "value": "28:00"
           }
         },
         {"type": "macro", "name": "영입", "goal": "30:00"}
@@ -1015,38 +1096,28 @@
       "wave": [
         {
           "type": "macro",
-          "name": "퀘스트 업글 중단",
-          "goal": 10000,
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": 11150
-          }
-        },
-        {
-          "type": "macro",
           "name": "3딜러 스위칭",
-          "goal": "10000",
+          "goal": "11000",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11150
+            "value": 11500
           }
         },
         {
           "type": "macro",
           "name": "2딜러 스위칭",
-          "goal": "11150",
+          "goal": "11500",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11700
+            "value": 11900
           }
         },
         {
           "type": "macro",
           "name": "1딜러 스위칭",
-          "goal": 11700
+          "goal": 11900
         }
       ]
     },
