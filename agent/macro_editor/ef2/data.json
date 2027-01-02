@@ -874,17 +874,23 @@
           "ignore": {
             "type": "gold",
             "compare": "higher",
-            "value": "1av"
+            "value": "1aw"
           }
         },
         {"type": "macro", "name": "영웅 및 성 강화", "goal": "00:40",
           "ignore": {
             "type": "gold",
             "compare": "higher",
-            "value": "1av"
+            "value": "1aw"
           }
         },
-        {"type": "macro", "name": "비서", "goal": "01:00"},
+        {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "03:00",
+          "ignore": {
+            "type": "time",
+            "compare": "higher",
+            "value": "04:00"
+          }
+        },
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "04:00",
           "ignore": {
             "type": "time",
@@ -927,6 +933,7 @@
             "value": "10:00"
           }
         },
+        {"type": "macro", "name": "비서", "goal": "10:00"},
         {"type": "macro", "name": "퀘스트 업글 및 잠금", "goal": "10:00",
           "ignore": {
             "type": "time",
@@ -1069,16 +1076,6 @@
         },
         {
           "type": "macro",
-          "name": "영웅 및 성 강화",
-          "goal": "1av",
-          "ignore": {
-            "type": "wave",
-            "compare": "higher",
-            "value": "8000"
-          }
-        },
-        {
-          "type": "macro",
           "name": "퀘스트 업글 오픈",
           "goal": "90av",
           "ignore": {
@@ -1101,23 +1098,23 @@
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11500
+            "value": 11800
           }
         },
         {
           "type": "macro",
           "name": "2딜러 스위칭",
-          "goal": "11500",
+          "goal": "11800",
           "ignore": {
             "type": "wave",
             "compare": "higher",
-            "value": 11900
+            "value": 12200
           }
         },
         {
           "type": "macro",
           "name": "1딜러 스위칭",
-          "goal": 11900
+          "goal": 12200
         }
       ]
     },

@@ -306,6 +306,7 @@ def run_macro(shutdown, macro):
                         print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 웨이브 {floor} : 목표 웨이브 {goal}')
                         print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                         is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
+                        macro_stop.wait(env.MACRO_DELAY)
 
         # 골드 조건 체크
         if condition_gold:
@@ -328,7 +329,7 @@ def run_macro(shutdown, macro):
                         check = False
                         break
 
-                macro_stop.wait(0.5)
+                macro_stop.wait(0.1)
             if check:
                 # 실행한 시퀀스 제거
                 condition_gold.pop(0)
@@ -336,6 +337,7 @@ def run_macro(shutdown, macro):
                     print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 골드 {gold_str} : 목표 골드 {goal}')
                     print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                     is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
+                    macro_stop.wait(env.MACRO_DELAY)
 
         # 시간 조건 체크
         if condition_time:
@@ -355,6 +357,7 @@ def run_macro(shutdown, macro):
                     print(f'{datetime.datetime.now().strftime("%H:%M")} - 🔔 현재 시간 {time_str} : 목표 시간 {goal}')
                     print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                     is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
+                    macro_stop.wait(env.MACRO_DELAY)
 
         # 특수 목적용 매크로
         # if condition_custom:
@@ -381,6 +384,7 @@ def run_macro(shutdown, macro):
             if not ignore_condition(name, ignore):
                 print(f'{datetime.datetime.now().strftime("%H:%M")} - ▶️ {name} 실행')
                 is_rebirth = run_sequence(shutdown, _data["data"]["macros"][name], condition_rebirth, condition_continue)
+                macro_stop.wait(env.MACRO_DELAY)
 
     return wave, is_rebirth
 
